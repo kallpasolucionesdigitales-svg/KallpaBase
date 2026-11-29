@@ -3,13 +3,10 @@ package com.kallpa.base.ui
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTouchInput
 import com.kallpa.base.ui.budgets.BudgetsHubScreen
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -20,10 +17,10 @@ class BudgetsHubTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun hub_muestraCatalogoYPresupuestosPendiente() {
+    fun hub_muestraCatalogoYPresupuestosHabilitados() {
         composeTestRule.setContent {
             MaterialTheme {
-                BudgetsHubScreen(onCatalogClick = {})
+                BudgetsHubScreen(onCatalogClick = {}, onBudgetsClick = {})
             }
         }
         composeTestRule.waitForIdle()
@@ -33,27 +30,27 @@ class BudgetsHubTest {
             .assertIsDisplayed()
             .assertIsEnabled()
         composeTestRule
-            .onNodeWithContentDescription("Presupuestos, no disponible, Próximamente")
+            .onNodeWithContentDescription("Abrir presupuestos")
             .assertIsDisplayed()
-            .assertIsNotEnabled()
-        composeTestRule.onNodeWithText("Próximamente").assertIsDisplayed()
+            .assertIsEnabled()
+        composeTestRule.onNodeWithText("Próximamente").assertDoesNotExist()
     }
 
     @Test
-    fun entradaPresupuestos_noNavega() {
+    fun entradaPresupuestos_disparaNavegacion() {
+        var clicked = false
         composeTestRule.setContent {
             MaterialTheme {
-                BudgetsHubScreen(onCatalogClick = {})
+                BudgetsHubScreen(onCatalogClick = {}, onBudgetsClick = { clicked = true })
             }
         }
         composeTestRule.waitForIdle()
 
         composeTestRule
-            .onNodeWithContentDescription("Presupuestos, no disponible, Próximamente")
-            .performTouchInput { click() }
-        composeTestRule
-            .onNodeWithContentDescription("Catálogo, disponible")
-            .assertIsDisplayed()
+            .onNodeWithContentDescription("Abrir presupuestos")
+            .performClick()
+
+        assertTrue(clicked)
     }
 
     @Test
@@ -61,7 +58,7 @@ class BudgetsHubTest {
         var clicked = false
         composeTestRule.setContent {
             MaterialTheme {
-                BudgetsHubScreen(onCatalogClick = { clicked = true })
+                BudgetsHubScreen(onCatalogClick = { clicked = true }, onBudgetsClick = {})
             }
         }
         composeTestRule.waitForIdle()

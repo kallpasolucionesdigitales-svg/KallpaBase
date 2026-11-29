@@ -1,0 +1,163 @@
+package com.kallpa.base.ui.budgets
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.kallpa.base.domain.Budget
+import com.kallpa.base.domain.BudgetCalculator
+import com.kallpa.base.domain.BudgetState as DomainBudgetState
+import com.kallpa.base.domain.BudgetStateMachine
+import com.kallpa.base.domain.CatalogPriceFormatter
+import com.kallpa.base.share.BudgetAttachment
+import com.kallpa.base.share.BudgetChannel
+
+private val actionLabels = mapOf(
+    DomainBudgetState.APROBADO to "Aprobar",
+    DomainBudgetState.RECHAZADO to "Rechazar",
+    DomainBudgetState.ENTREGADO to "Entregar",
+    DomainBudgetState.FINALIZADO to "Finalizar",
+)
+
+@Composable
+fun BudgetDetailScreen(
+    state: BudgetState,
+    onBackClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val budget = state.uiState.selectedBudget()
+    if (budget == null) {
+        Text("Presupuesto no disponible", modifier = modifier.padding(16.dp))
+        return
+    }
+    val totals = state.totals(budget)
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text("Detalle del presupuesto", style = MaterialTheme.typography.headlineMedium)
+        Text(state.uiState.clientName(budget.clienteId))
+        Text("Estado: ${budget.estado.label}")
+        Text("Vigencia: ${budget.vigenciaDias} días")
+        Card(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier.padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                budget.lines.forEach { line ->
+                    val lineTotals = BudgetCalculator.calculateLine(line)
+                    Text(
+                        "${line.descripcion} x ${line.cantidad}: " +
+                            CatalogPriceFormatter.format(lineTotals.precioLineaCents),
+                    )
+                    Text(
+                        "Ganancia (${line.margenGananciaBps / 100} %): " +
+                            CatalogPriceFormatter.format(lineTotals.gananciaCents),
+                    )
+                }
+            }
+        }
+        Text("Subtotal: ${CatalogPriceFormatter.format(totals.subtotalCents)}")
+        Text("Descuento: ${CatalogPriceFormatter.format(totals.descuentoCents)}")
+        Text("Impuesto: ${CatalogPriceFormatter.format(totals.impuestoCents)}")
+        Text("Monto final: ${CatalogPriceFormatter.format(totals.montoFinalCents)}")
+
+        BudgetActions(budget, state)
+        DeliveryActions(budget, state)
+
+        state.uiState.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        Button(
+            onClick = onBackClick,
+            modifier = Modifier.semantics { contentDescription = "Volver al listado" },
+        ) {
+            Text("Volver al listado")
+        }
+    }
+
+    if (state.uiState.pendingSendConfirmation) {
+        AlertDialog(
+            onDismissRequest = state::dismissSendConfirmation,
+            title = { Text("¿Marcar como enviado?") },
+            text = { Text("El estado cambiará a enviado y se calculará la vigencia.") },
+            confirmButton = {
+                Button(
+                    onClick = state::confirmSend,
+                    modifier = Modifier.semantics { contentDescription = "Confirmar envío" },
+                ) {
+                    Text("Sí, marcar")
+                }
+            },
+            dismissButton = {
+                Button(
+                    onClick = state::dismissSendConfirmation,
+                    modifier = Modifier.semantics { contentDescription = "No marcar envío" },
+                ) {
+                    Text("No")
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun BudgetActions(budget: Budget, state: BudgetState) {
+    BudgetStateMachine.nextStates(budget.estado)
+        .filter { it != DomainBudgetState.ENVIADO }
+        .forEach { target ->
+            val label = actionLabels[target].orEmpty()
+            Button(
+                onClick = { state.setState(budget.id, target) },
+                modifier = Modifier.semantics { contentDescription = label },
+            ) {
+                Text(label)
+            }
+        }
+}
+
+@Composable
+private fun DeliveryActions(budget: Budget, state: BudgetState) {
+    val channels = listOf(
+        "Email" to BudgetChannel.EMAIL,
+        "WhatsApp" to BudgetChannel.WHATSAPP,
+    )
+    channels.forEach { (label, channel) ->
+        Button(
+            onClick = {
+                if (state.share(budget, channel, BudgetAttachment.NONE)) {
+                    state.confirmSendAfterShare()
+                }
+            },
+            modifier = Modifier.semantics { contentDescription = label },
+        ) {
+            Text(label)
+        }
+    }
+    Button(
+        onClick = { state.share(budget, BudgetChannel.EMAIL, BudgetAttachment.PDF) },
+        modifier = Modifier.semantics { contentDescription = "PDF" },
+    ) {
+        Text("PDF")
+    }
+    Button(
+        onClick = { state.share(budget, BudgetChannel.EMAIL, BudgetAttachment.IMAGE) },
+        modifier = Modifier.semantics { contentDescription = "Imagen" },
+    ) {
+        Text("Imagen")
+    }
+}

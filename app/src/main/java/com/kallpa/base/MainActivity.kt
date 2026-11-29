@@ -21,9 +21,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.room.Room
+import com.kallpa.base.data.RoomBudgetRepository
 import com.kallpa.base.data.RoomCatalogRepository
 import com.kallpa.base.data.RoomClientRepository
 import com.kallpa.base.data.local.KallpaDatabase
+import com.kallpa.base.domain.SystemBudgetClock
+import com.kallpa.base.share.AndroidBudgetSharer
 import com.kallpa.base.ui.MainScreen
 
 class MainActivity : ComponentActivity() {
@@ -36,14 +39,22 @@ class MainActivity : ComponentActivity() {
             KallpaDatabase::class.java,
             KallpaDatabase.DATABASE_NAME,
         )
-            .addMigrations(KallpaDatabase.MIGRATION_1_2)
+            .addMigrations(KallpaDatabase.MIGRATION_1_2, KallpaDatabase.MIGRATION_2_3)
             .build()
         val repository = RoomClientRepository(database.clientDao())
         val catalogRepository = RoomCatalogRepository(database.catalogDao())
+        val budgetRepository = RoomBudgetRepository(database.budgetDao(), SystemBudgetClock)
+        val budgetSharer = AndroidBudgetSharer(applicationContext)
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    MainScreen(repository = repository, catalogRepository = catalogRepository)
+                    MainScreen(
+                        repository = repository,
+                        catalogRepository = catalogRepository,
+                        budgetRepository = budgetRepository,
+                        budgetSharer = budgetSharer,
+                        clock = SystemBudgetClock,
+                    )
                 }
             }
         }

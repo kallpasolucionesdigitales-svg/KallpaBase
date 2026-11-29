@@ -34,13 +34,13 @@ La persistencia sigue el enfoque **B por fases**: el MVP guarda los datos en el 
 | F-01 | Gestión de clientes | Cartera | Alta, edición y baja de clientes con datos de contacto | Centralizar la cartera y tener la base para los presupuestos | MVP | verificado | `docs/specs/002-gestion-clientes/spec.md` |
 | F-02 | Listado y búsqueda de clientes | Cartera | Listar, filtrar y abrir fichas de clientes | Encontrar rápido un cliente y ver su contexto | MVP | cerrado | `docs/specs/004-listado-busqueda-clientes/spec.md` |
 | F-03 | Catálogo de productos/servicios | Presupuestos | Ítems reutilizables con descripción y precio base | No reescribir los mismos conceptos en cada presupuesto | MVP | cerrado | `docs/specs/005-catalogo-productos-servicios/spec.md` |
-| F-04 | Crear presupuesto | Presupuestos | Seleccionar cliente, agregar ítems, cantidades, fecha y validez | Armar presupuestos de forma rápida y consistente | MVP | pendiente | — |
-| F-05 | Cálculo de totales | Presupuestos | Subtotal, descuento, impuesto global configurable y total automáticos | Evitar errores de cálculo manual | MVP | pendiente | — |
+| F-04 | Crear presupuesto | Presupuestos | Seleccionar cliente, agregar ítems, cantidades, fecha y validez | Armar presupuestos de forma rápida y consistente | MVP | tasks | `docs/specs/006-crear-presupuesto/spec.md` |
+| F-05 | Cálculo de totales | Presupuestos | Subtotal, descuento, impuesto global configurable y total automáticos | Evitar errores de cálculo manual | MVP | tasks | `docs/specs/006-crear-presupuesto/spec.md` |
 | F-06 | Editar y duplicar presupuestos | Presupuestos | Modificar borradores y reutilizar uno como base | Ahorrar tiempo en negociaciones | MVP | pendiente | — |
-| F-07 | Estados de presupuesto | Presupuestos | Borrador → enviado → aprobado / rechazado / vencido | Seguimiento comercial | Fase 2 | pendiente | — |
-| F-08 | Historial por cliente | Cartera | Ver todos los presupuestos de un cliente | Contexto al negociar | Fase 2 | pendiente | — |
-| F-09 | Generar PDF | Presupuestos | Documento exportable y listo para compartir | Entrega profesional al cliente | Fase 2 | pendiente | — |
-| F-10 | Envío por email / WhatsApp | Presupuestos | Compartir el presupuesto desde la app | Cerrar el ciclo sin salir de la aplicación | Fase 2 | pendiente | — |
+| F-07 | Estados de presupuesto | Presupuestos | Borrador → enviado → aprobado / rechazado / entregado / finalizado / vencido | Seguimiento comercial | MVP | tasks | `docs/specs/006-crear-presupuesto/spec.md` |
+| F-08 | Historial por cliente | Cartera | Alcance mínimo: listado de presupuestos filtrable por cliente; el historial completo sigue pendiente | Contexto al negociar | MVP | tasks | `docs/specs/006-crear-presupuesto/spec.md` |
+| F-09 | Generar PDF | Presupuestos | Documento exportable y listo para compartir | Entrega profesional al cliente | MVP | tasks | `docs/specs/006-crear-presupuesto/spec.md` |
+| F-10 | Envío por email / WhatsApp | Presupuestos | Compartir el presupuesto desde la app | Cerrar el ciclo sin salir de la aplicación | MVP | tasks | `docs/specs/006-crear-presupuesto/spec.md` |
 | F-11 | Persistencia local | Transversal | `Room` / `DataStore`; los datos sobreviven al cierre de la app, con capa preparada para sincronización | Confiabilidad y base para F-15 | MVP | verificado | `docs/specs/002-gestion-clientes/spec.md` |
 | F-12 | Notas y recordatorios | Cartera | Avisos de vencimiento de presupuestos, stock mínimo y mantenimiento | No perder oportunidades ni tareas pendientes | Idea | pendiente | — |
 | F-13 | Dashboard comercial | Reportes | Métricas: aprobados, facturación estimada, conversión y valorización de stock | Visión del negocio | Idea | pendiente | — |
@@ -54,6 +54,7 @@ La persistencia sigue el enfoque **B por fases**: el MVP guarda los datos en el 
 | F-21 | Imputar recursos a presupuestos | Operaciones | Usar ítems de stock y maquinaria (con tarifa) dentro de un presupuesto | Presupuestos ajustados a los recursos disponibles | Idea | pendiente | — |
 | F-22 | Desactivación de clientes | Cartera | Sustituir la baja por un estado `inactivo`, conservando el historial del cliente | No perder presupuestos ni datos al dejar de trabajar con un cliente | Idea | pendiente | — |
 | F-23 | Navegación principal | Transversal | Barra inferior con cuatro destinos y barra superior con título y acciones | Acceder a los módulos sin callejones sin salida | MVP | cerrado | `docs/specs/003-menu-principal/spec.md` |
+| F-24 | Captura/imagen del presupuesto | Presupuestos | Imagen del documento generada por la app, compartible como archivo | Entrega rápida sin depender de permisos de captura del sistema | MVP | tasks | `docs/specs/006-crear-presupuesto/spec.md` |
 
 ## Decisiones tomadas
 
@@ -62,11 +63,11 @@ La persistencia sigue el enfoque **B por fases**: el MVP guarda los datos en el 
 | Persistencia | Enfoque B por fases: local-first en el MVP y backend con sincronización en Fase 2. |
 | Equipo | Los clientes son compartidos por todo el equipo, no privados por usuario. |
 | Roles | Necesarios, pero en Fase 2 junto con F-15; no bloquean el MVP. |
-| PDF y envío | Generación de PDF (F-09) y envío por email/WhatsApp (F-10) en Fase 2. |
+| PDF y envío | Generación de PDF (F-09), envío por email/WhatsApp (F-10) e imagen del documento (F-24) en el MVP, dentro de la spec 006; el estado `enviado` se fija solo tras confirmación explícita. |
 | Impuestos | Un impuesto global configurable en el MVP (F-05 / F-16); múltiples tasas por línea queda como Idea (F-17). |
 | Operaciones | Proveedores, stock y maquinarias en Fase 2; imputar recursos a presupuestos queda como Idea (F-21). |
 | Clientes | El MVP mantiene la baja de F-01 (spec 002); marcar como inactivo en lugar de eliminar se evalúa como Idea (F-22), conservando el historial. |
-| Navegación | Menú inferior de cuatro destinos; los módulos sin pantalla se muestran visibles pero deshabilitados con indicador `Próximamente` / `Fase 2` (F-23). |
+| Navegación | Menú inferior de cuatro destinos; los módulos sin pantalla se muestran visibles pero deshabilitados con indicador `Próximamente` / `Fase 2` (F-23). El hub de `Presupuestos` ofrece `Catálogo` y `Presupuestos` habilitados desde la spec 006. |
 
 ## Navegación principal
 
@@ -75,7 +76,7 @@ La pantalla principal es un `Scaffold` de Material 3 con una `NavigationBar` inf
 | Destino | Módulo | Estado inicial | Funcionalidades asociadas |
 | --- | --- | --- | --- |
 | Clientes | Cartera | habilitado (specs 002 y 004 cerradas) | F-01, F-02, F-22 |
-| Presupuestos | Presupuestos | habilitado (hub: `Catálogo` disponible; `Presupuestos` deshabilitado con `Próximamente`) | F-03, F-04…F-10, F-17 |
+| Presupuestos | Presupuestos | habilitado (hub: `Catálogo` y `Presupuestos` disponibles, sin `Próximamente`) | F-03…F-05, F-07…F-10, F-17, F-24 |
 | Operaciones | Operaciones | deshabilitado (`Fase 2`) | F-18…F-21 |
 | Configuración | Configuración | deshabilitado (`Próximamente`) | F-16, F-17 |
 
@@ -83,7 +84,7 @@ El `TopAppBar` muestra las acciones `Buscar` y `Sincronizar`, además de un over
 
 **Regla de habilitación:** un destino o acción se habilita únicamente cuando su pantalla está implementada y su spec tiene estado `verificado`. Al habilitarse, se actualizan esta tabla y el estado de la fila correspondiente del inventario.
 
-**Decisiones derivadas:** el destino inicial es `Clientes`; el botón `Nuevo cliente` permanece dentro de `ClientsScreen` (no se mueve a un FAB global); no se añade `Navigation Compose` hasta que haya deep links o un back stack de varios niveles. El destino `Presupuestos` se habilitó con un hub al verificarse la spec 005 (F-03, catálogo); la entrada a la creación de presupuestos sigue deshabilitada hasta F-04. El detalle verificable está en la spec [`003-menu-principal`](specs/003-menu-principal/spec.md).
+**Decisiones derivadas:** el destino inicial es `Clientes`; el botón `Nuevo cliente` permanece dentro de `ClientsScreen` (no se mueve a un FAB global); no se añade `Navigation Compose` hasta que haya deep links o un back stack de varios niveles. El destino `Presupuestos` se habilitó con un hub al verificarse la spec 005 (F-03, catálogo); con la spec 006 se habilitan la creación, el listado, el detalle y la entrega dentro de ese hub, y la ficha de cliente añade `Nuevo presupuesto` sin cambiar su firma pública. `Operaciones` y `Configuración` siguen deshabilitados. El detalle verificable está en la spec [`003-menu-principal`](specs/003-menu-principal/spec.md).
 
 ## Dependencias entre funcionalidades
 
@@ -110,4 +111,4 @@ Se resuelven al escribir la spec correspondiente; no bloquean el inventario.
 3. Actualizar en esta tabla la columna `Spec` con la ruta creada y el `Estado` con la fase del ciclo SDD.
 4. Continuar con `/spec.plan` → `/spec.tasks` → `/spec.implement` → `/spec.verify` + `/spec.review` → PR.
 
-Primera funcionalidad ejecutada: **F-01 Gestión de clientes** → `docs/specs/002-gestion-clientes/spec.md` (cerrada), con F-11 (persistencia local) como requisito no funcional y también verificada. **F-23 Navegación principal** → `docs/specs/003-menu-principal/spec.md` (cerrada, PR #13). **F-02 Listado y búsqueda de clientes** → `docs/specs/004-listado-busqueda-clientes/spec.md` (cerrada, PR #15). **F-03 Catálogo de productos/servicios** → `docs/specs/005-catalogo-productos-servicios/spec.md` (cerrada, PR #16). Siguiente funcionalidad: **F-04 Crear presupuesto** (MVP, sin spec).
+Primera funcionalidad ejecutada: **F-01 Gestión de clientes** → `docs/specs/002-gestion-clientes/spec.md` (cerrada), con F-11 (persistencia local) como requisito no funcional y también verificada. **F-23 Navegación principal** → `docs/specs/003-menu-principal/spec.md` (cerrada, PR #13). **F-02 Listado y búsqueda de clientes** → `docs/specs/004-listado-busqueda-clientes/spec.md` (cerrada, PR #15). **F-03 Catálogo de productos/servicios** → `docs/specs/005-catalogo-productos-servicios/spec.md` (cerrada, PR #16). **F-04/F-05/F-07/F-08 (parcial)/F-09/F-10/F-24** → `docs/specs/006-crear-presupuesto/spec.md` (en verificación). Siguiente funcionalidad: **F-06 Editar y duplicar presupuestos** (MVP, sin spec).
