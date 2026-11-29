@@ -1,6 +1,6 @@
 # Configuración de OpenCode y Spec-Driven Development en KallpaBase
 
-> Estado: **EN CURSO** · Rama: `feature/004-listado-busqueda-clientes` · PRs #10 a #14 mergeados en `main` · Spec 004 verificada (PR pendiente) · Última actualización: 2026-11-27
+> Estado: **EN CURSO** · Rama: `main` · PRs #10 a #15 mergeados en `main` · Spec 004 cerrada (PR #15) · Última actualización: 2026-11-29
 
 ## Objetivo
 
@@ -14,7 +14,7 @@ La base Android ya estaba lista y verde; ver `docs/SETUP.md` para el detalle del
 - Antes de esta sesión **no existían** `AGENTS.md`, `opencode.jsonc`, directorio `.opencode/` ni artefactos de especificación.
 - Se diseñó la arquitectura de agentes/subagentes y el ciclo SDD, y se creó la rama de trabajo.
 - La configuración ya está versionada: `AGENTS.md`, `opencode.jsonc`, seis comandos, la skill `spec-driven` y el índice de specs (pasos 4–8 completados).
-- Descubrimiento de agentes y comandos en la TUI **confirmado** (paso 9). Las specs 001, 002 y 003 están cerradas con CI verde; la spec 004 (listado y búsqueda de clientes) está verificada localmente y pendiente de PR.
+- Descubrimiento de agentes y comandos en la TUI **confirmado** (paso 9). Las specs 001 a 004 están cerradas con CI verde; la spec 004 (listado y búsqueda de clientes) se mergeó en el PR #15.
 
 ## Decisiones tomadas
 
@@ -66,7 +66,8 @@ Ciclo de trabajo: **`/spec.new` → `/spec.plan` → `/spec.tasks` → `/spec.im
 - [x] **Paso 12** — Push de ambas ramas y PRs: #10, #11 y #12 mergeados en `main`, con CI verde en cada merge.
 - [x] **Paso 13** — Spec 002 (gestión de clientes) verificada y cerrada en el PR #12; `docs/ROADMAP.md` y el índice de specs sincronizados.
 - [x] **Paso 14** — Spec 003 (menú principal): plan → tareas → implementación → verificación → revisión → PR #13 mergeado en `main` y spec cerrada.
-- [x] **Paso 21** — Spec 004 (F-02) verificada y sincronizada en `verificado`; commit `a1c182a`, sin `push` ni PR.
+- [x] **Paso 21** — Spec 004 (F-02) verificada y sincronizada en `verificado`; commits `a1c182a` y `6d338df`, pusheados por el usuario.
+- [x] **Paso 22** — PR #15 mergeado en `main` (`32c4605`) con CI verde; cierre documental de la spec 004 y sincronización de F-02 en `cerrado`.
 
 ## Registro de progreso
 
@@ -104,16 +105,22 @@ Ciclo de trabajo: **`/spec.new` → `/spec.plan` → `/spec.tasks` → `/spec.im
 21. Spec 004 (F-02): T0 confirmada por el usuario (teléfonos literales, ficha de solo lectura y orden heredado sin normalizar). Implementados `SearchClientsUseCase`, estado de ficha, campo de búsqueda con `rememberSaveable`, diálogo de ficha y acción `Buscar` habilitada solo en `Clientes`; tests unitarios y tres clases instrumentadas nuevas.
 22. `android-verifier` detectó dos gaps: el CA-1 no aseveraba el orden en la UI y faltaba el cierre documental del CA-11. Se añadió la comparación de posiciones en `ClientSearchTest`, se creó `review.md`, se marcaron los CA y se pasó el índice a `verificado`. Resuelta también la supresión justificada de `TooManyFunctions` en `ClientsState` (M-1).
 23. Puerta local `BUILD SUCCESSFUL` (12 unitarios, 0 fallos; lint 0 errores) y `connectedAndroidTest` en verde en `KallpaBase_API37` (25 instrumentados, 0 fallos; regresión 002 10/10). Una corrida se colgó en el test de rotación; se reinició el AVD y la repetición terminó en 2m 20s. Quedó documentado como seguimiento no bloqueante.
-24. Commit único `a1c182a feat: add client search and detail view (spec 004)` con código, tests y artefactos. Sin `push` ni PR; la rama sigue `feature/004-listado-busqueda-clientes`. Sincronizados `docs/ROADMAP.md` (F-02 `verificado`, `Buscar` habilitado) y este registro.
+24. Commits `a1c182a feat: add client search and detail view (spec 004)` (código, tests y artefactos) y `6d338df docs: sync project docs with spec 004`. En esa sesión no había `push` ni PR; la rama sigue `feature/004-listado-busqueda-clientes`. Sincronizados `docs/ROADMAP.md` (F-02 `verificado`, `Buscar` habilitado) y este registro.
+
+### 2026-11-29 — Sesión 5
+
+25. El usuario hizo `push` de `feature/004-listado-busqueda-clientes` y abrió el PR #15. CI en verde en los jobs "Build y checks estáticos" (5m31s) y "Tests instrumentados (API 37)" (6m29s), run `46053071455`.
+26. PR #15 mergeado en `main` (`32c4605`); vuelta a `main` con `git pull --ff-only`. Se actualizaron `spec.md`, `review.md`, `docs/specs/README.md`, `docs/ROADMAP.md` y este registro para cerrar la spec 004.
+27. Con confirmación humana se publicó el cierre documental en `origin/main` y se eliminó la rama local `feature/004-listado-busqueda-clientes`; la rama remota se conserva.
 
 ## Riesgos y pendientes
 
 - **Riesgo menor:** la allowlist `./gradlew *` es amplia; conviene estrecharla tras la primera semana de uso.
 - **Sin bloqueadores técnicos:** la toolchain, el linting y el emulador ya están validados en `docs/SETUP.md`.
-- **Sin PRs abiertos:** #10 a #14 están mergeados en `main`, con CI verde. El commit `a1c182a` de la spec 004 está local; push y PR pendientes.
-- **Spec 004 pendiente de cierre:** 001, 002 y 003 están `cerradas`; 004 está `verificada` y pasará a `cerrado` tras PR con CI verde. El destino `Clientes` y la acción `Buscar` están habilitados; los demás destinos y acciones permanecen deshabilitados hasta que sus specs se verifiquen.
+- **Sin PRs abiertos:** #10 a #15 están mergeados en `main`, con CI verde. El cierre documental de la spec 004 está publicado en `main`.
+- **Sin specs pendientes de cierre:** 001, 002, 003 y 004 están `cerradas`. El destino `Clientes` y la acción `Buscar` están habilitados; los demás destinos y acciones permanecen deshabilitados hasta que sus specs se verifiquen.
 - **Nota:** el cambio de base a `main` no dispara `pull_request`, por eso el primer CI de 001 fue `workflow_dispatch` (`45818074320`, verde sobre `5c4d4b6`). El push del commit de cierre `0e05b47` generó el run de PR `45820009036`, también en verde.
 
 ## Siguiente paso
 
-Hacer `push` de `feature/004-listado-busqueda-clientes` y abrir el PR de la spec 004 contra `main` (con `GIT_TERMINAL_PROMPT=0` para evitar el prompt interactivo). Con CI verde, mergear, pasar la spec a `cerrado` con el enlace del PR, sincronizar F-02 y volver a `main`. Después continuar con F-03/F-04 (MVP pendientes). Cualquier `push` requiere confirmación humana.
+Continuar con F-03 (catálogo de productos/servicios) y F-04 (crear presupuesto), MVP pendientes de spec. El cierre de la spec 004 está publicado en `main` y la rama local `feature/004-listado-busqueda-clientes` se eliminó tras el merge.

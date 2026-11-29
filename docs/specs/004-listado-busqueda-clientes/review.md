@@ -1,10 +1,10 @@
 # Revisión — 004 Listado y búsqueda de clientes
 
 - Rama: `feature/004-listado-busqueda-clientes`.
-- Base: `ab9c4e4` (HEAD local al cierre). Sin commit ni `push` desde esta sesión.
+- Base revisada: `ab9c4e4` (HEAD al iniciar la feature). Commits `a1c182a` y `6d338df`; PR #15 mergeado en `main` (`32c4605`).
 - Fecha: 2026-11-27.
 - Alcance: `SearchClientsUseCase.kt`, `ClientsUiState.kt`, `ClientsState.kt`, `ClientsScreen.kt`, `MainScreen.kt`, `MainMenuTest.kt`, tres clases de test nuevas, `SearchClientsUseCaseTest`, artefactos de la spec e índice.
-- Limitación del revisor: la verificación la ejecutó `android-verifier` y la sesión implementadora; no se repitió el CI remoto ni se hizo `push`.
+- Limitación del revisor: la verificación la ejecutó `android-verifier` y la sesión implementadora; el revisor no repitió Gradle. El CI remoto se confirmó en verde al cerrar el PR #15.
 
 ## Hallazgos por severidad
 
@@ -50,6 +50,7 @@ Ninguno. Los once criterios de aceptación tienen evidencia local en verde.
 | `./gradlew --no-daemon ktlintCheck detekt lint test assembleDebug` | `BUILD SUCCESSFUL in 1m 3s` — 12 tests unitarios, 0 fallos; lint `0 errors, 6 warnings, 1 hint`; APK debug generado. |
 | `./gradlew --no-daemon connectedAndroidTest` en `KallpaBase_API37(AVD) - 17` | `BUILD SUCCESSFUL in 2m 20s` — `testsuites tests="25" failures="0" errors="0" skipped="0"`. |
 | `git diff --check` | Sin salida (limpio). |
+| CI del PR #15 (run `46053071455`) | "Build y checks estáticos" `pass` (5m31s) y "Tests instrumentados (API 37)" `pass` (6m29s), sobre `6d338df`. |
 
 Desglose instrumentado (25/25): `CounterTest` 3, `GreetingTest` 1, `ClientPersistenceTest` 2, `ClientRepositoryTest` 2, `ClientDeleteTest` 2, `ClientDetailTest` 1, `ClientEditTest` 1, `ClientFormTest` 2, `ClientListTest` 1, `ClientSearchRotationTest` 1, `ClientSearchTest` 5, `MainMenuTest` 4. Regresión de la spec 002: 10/10.
 
@@ -59,9 +60,9 @@ Evidencia: `app/build/outputs/androidTest-results/connected/debug/TEST-KallpaBas
 
 - **Version catalog:** sin cambios en `gradle/libs.versions.toml`, `build.gradle.kts`, `app/build.gradle.kts`, `AndroidManifest.xml`, `app/src/main/java/com/kallpa/base/data/local/*` ni `MainActivity.kt` (T12/RNF-5). No hay dependencias nuevas.
 - **AGENTS.md:** Compose Material 3, tests con `createComposeRule`/`createAndroidComposeRule` (API v2), versiones solo en el catálogo, sin secretos ni artefactos de build versionados. `git status --short` lista únicamente los archivos previstos.
-- **Compatibilidad CI:** los comandos locales coinciden con los jobs de `.github/workflows/android.yml`; `minSdk 24` no se ve afectado; no hay permisos ni recursos nuevos. CI remoto aún no ejecutado (sin `push`).
+- **Compatibilidad CI:** los comandos locales coinciden con los jobs de `.github/workflows/android.yml`; `minSdk 24` no se ve afectado; no hay permisos ni recursos nuevos. CI remoto del PR #15 en verde (ambos jobs).
 - **Regresión spec 003:** solo se ajustó la aserción de `Buscar` en `MainMenuTest.barraSuperior_estadoInicial`; el resto de aserciones (`Sincronizar`, overflow, destinos deshabilitados) permanecen. Quedó registrado en `spec.md:52` y en los hallazgos de la spec 003.
 
 ## Conclusión
 
-Los CA-1…CA-11 están verificados con evidencia local en verde y no hay hallazgos bloqueantes. **A-1**, **A-2** y **M-1** quedan resueltos; **B-1**, **B-2** y **B-3** son seguimientos no bloqueantes documentados. La spec pasa a `verificado` en `spec.md` y en `docs/specs/README.md`; el paso a `cerrado` queda supeditado al PR con CI verde. No se ha hecho `push`.
+Los CA-1…CA-11 están verificados con evidencia local en verde y no hay hallazgos bloqueantes. **A-1**, **A-2** y **M-1** quedan resueltos; **B-1**, **B-2** y **B-3** son seguimientos no bloqueantes documentados. Con el PR #15 mergeado (`32c4605`) y ambos jobs de CI en verde, la spec pasa a `cerrado` en `spec.md`, `docs/specs/README.md` y `docs/ROADMAP.md` (F-02).
