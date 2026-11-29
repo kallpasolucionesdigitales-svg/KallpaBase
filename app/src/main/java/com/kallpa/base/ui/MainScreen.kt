@@ -21,9 +21,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.kallpa.base.data.CatalogRepository
 import com.kallpa.base.data.ClientRepository
+import com.kallpa.base.data.EmptyCatalogRepository
+import com.kallpa.base.ui.budgets.BudgetsScreen
 import com.kallpa.base.ui.clients.ClientsScreen
 
+private const val SEARCH_DESCRIPTION = "Buscar clientes"
+private const val SEARCH_UNAVAILABLE_DESCRIPTION = "Buscar, no disponible"
 private const val SYNC_DESCRIPTION = "Sincronizar, no disponible"
 private const val OVERFLOW_DESCRIPTION = "Más opciones"
 
@@ -43,9 +48,9 @@ enum class MainDestination(
     ),
     BUDGETS(
         title = "Presupuestos",
-        indicator = "Próximamente",
-        enabled = false,
-        contentDescription = "Presupuestos, no disponible, Próximamente",
+        indicator = null,
+        enabled = true,
+        contentDescription = "Presupuestos, disponible",
     ),
     OPERATIONS(
         title = "Operaciones",
@@ -62,7 +67,11 @@ enum class MainDestination(
 }
 
 @Composable
-fun MainScreen(repository: ClientRepository, modifier: Modifier = Modifier) {
+fun MainScreen(
+    repository: ClientRepository,
+    catalogRepository: CatalogRepository = EmptyCatalogRepository,
+    modifier: Modifier = Modifier,
+) {
     var selectedDestination by rememberSaveable { mutableStateOf(MainDestination.CLIENTS) }
     var searchRequest by rememberSaveable { mutableStateOf(0) }
 
@@ -71,6 +80,7 @@ fun MainScreen(repository: ClientRepository, modifier: Modifier = Modifier) {
         topBar = {
             MainTopBar(
                 title = selectedDestination.title,
+                searchEnabled = selectedDestination == MainDestination.CLIENTS,
                 onSearchClick = { searchRequest++ },
             )
         },
@@ -87,7 +97,10 @@ fun MainScreen(repository: ClientRepository, modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(paddingValues),
                 searchRequest = searchRequest,
             )
-            MainDestination.BUDGETS,
+            MainDestination.BUDGETS -> BudgetsScreen(
+                catalogRepository = catalogRepository,
+                modifier = Modifier.padding(paddingValues),
+            )
             MainDestination.OPERATIONS,
             MainDestination.SETTINGS,
             -> Unit
@@ -96,7 +109,7 @@ fun MainScreen(repository: ClientRepository, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun MainTopBar(title: String, onSearchClick: () -> Unit) {
+private fun MainTopBar(title: String, searchEnabled: Boolean, onSearchClick: () -> Unit) {
     var overflowExpanded by remember { mutableStateOf(false) }
 
     TopAppBar(
@@ -107,11 +120,15 @@ private fun MainTopBar(title: String, onSearchClick: () -> Unit) {
             )
         },
         actions = {
-            TextButton(
-                onClick = onSearchClick,
-                modifier = Modifier.semantics { contentDescription = "Buscar clientes" },
-            ) {
-                Text("Buscar")
+            if (searchEnabled) {
+                TextButton(
+                    onClick = onSearchClick,
+                    modifier = Modifier.semantics { contentDescription = SEARCH_DESCRIPTION },
+                ) {
+                    Text("Buscar")
+                }
+            } else {
+                DisabledAction(label = "Buscar", description = SEARCH_UNAVAILABLE_DESCRIPTION)
             }
             DisabledAction(label = "Sincronizar", description = SYNC_DESCRIPTION)
             TextButton(

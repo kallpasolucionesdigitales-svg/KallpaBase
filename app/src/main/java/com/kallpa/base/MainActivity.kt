@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.room.Room
+import com.kallpa.base.data.RoomCatalogRepository
 import com.kallpa.base.data.RoomClientRepository
 import com.kallpa.base.data.local.KallpaDatabase
 import com.kallpa.base.ui.MainScreen
@@ -34,12 +35,15 @@ class MainActivity : ComponentActivity() {
             applicationContext,
             KallpaDatabase::class.java,
             KallpaDatabase.DATABASE_NAME,
-        ).build()
+        )
+            .addMigrations(KallpaDatabase.MIGRATION_1_2)
+            .build()
         val repository = RoomClientRepository(database.clientDao())
+        val catalogRepository = RoomCatalogRepository(database.catalogDao())
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    MainScreen(repository = repository)
+                    MainScreen(repository = repository, catalogRepository = catalogRepository)
                 }
             }
         }
