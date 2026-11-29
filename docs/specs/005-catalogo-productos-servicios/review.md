@@ -2,7 +2,7 @@
 
 - Rama: `feature/005-catalogo-productos-servicios`
 - Fecha: 2026-11-29
-- Estado: implementación completa; pendiente de PR
+- Estado: cerrado
 
 ## Resumen
 
@@ -37,6 +37,8 @@ Se entrega el catálogo local de ítems reutilizables con precio en céntimos, a
 - Unitarias: **24 tests, 0 fallos, 0 errores, 0 omitidos** en 13 clases (12 tests nuevos del catálogo más la regresión de clientes), ejecutados con `./gradlew test` / `:app:testDebugUnitTest`.
 - Instrumentadas: `./gradlew connectedAndroidTest` en `KallpaBase_API37` → **43 tests, 0 fallos, 0 omitidos** (6m32.65s de ejecución de tests; `BUILD SUCCESSFUL in 7m 29s`). Incluye los tests sin cambios de las specs 002, 003 y 004.
 - Puerta local: `./gradlew --no-daemon ktlintCheck detekt lint test assembleDebug` → **BUILD SUCCESSFUL in 1m 26s** (64 tareas: 21 ejecutadas y 43 al día), con `ktlintCheck`, `detekt`, `lint`, `test` y `assembleDebug` en verde.
+- CI del PR #16: run `46270932705` → **success**; jobs "Build y checks estáticos" (2m1s) y "Tests instrumentados (API 37)" (6m3s), ambos en verde.
+- Merge: PR #16 mergeado en `main` con merge commit `382ce84dfb8fe5bbcc248162e3350ff9e76b01d2`.
 
 ## Hallazgos
 
@@ -45,3 +47,7 @@ Se entrega el catálogo local de ítems reutilizables con precio en céntimos, a
 - **Informativo — rotación:** tras girar, los nodos de semántica del compose pueden aparecer con bounds cero; `CatalogSearchRotationTest` usa `waitUntil` + `assertExists` sobre el filtro, el mismo patrón que `ClientSearchRotationTest` de la spec 004, además de comprobar el valor conservado del campo.
 - **Informativo — calidad:** la puerta detectó y se corrigieron un `ReturnCount` de detekt en `CatalogPriceFormatter.parseCents` (reescrito como cadena `runCatching`/`takeIf` sin cambiar la semántica) y varios avisos de ktlint por longitud y ajuste de argumentos en `CatalogState` y tests instrumentados. No se suprimieron reglas ni se añadieron dependencias.
 - **Sin cambios prohibidos:** no se modificaron `gradle/libs.versions.toml`, `build.gradle.kts`, `app/build.gradle.kts`, `AndroidManifest.xml` ni los tests de clientes; `MainMenuTest` es el único test previo ajustado.
+
+## Conclusión
+
+Los 13 criterios de aceptación (CA-1 a CA-13) se cumplen con la evidencia indicada: puerta local en verde, 43 tests instrumentados sin fallos y CI del PR #16 en verde. La spec 005 queda `cerrada` con PR #16 y merge commit `382ce84dfb8fe5bbcc248162e3350ff9e76b01d2`.

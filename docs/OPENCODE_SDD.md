@@ -1,6 +1,6 @@
 # Configuración de OpenCode y Spec-Driven Development en KallpaBase
 
-> Estado: **EN CURSO** · Rama: `main` · PRs #10 a #15 mergeados en `main` · Spec 004 cerrada (PR #15) · Última actualización: 2026-11-29
+> Estado: **EN CURSO** · Rama: `main` · PRs #10 a #16 mergeados en `main` · Spec 005 cerrada (PR #16) · Última actualización: 2026-11-29
 
 ## Objetivo
 
@@ -14,7 +14,7 @@ La base Android ya estaba lista y verde; ver `docs/SETUP.md` para el detalle del
 - Antes de esta sesión **no existían** `AGENTS.md`, `opencode.jsonc`, directorio `.opencode/` ni artefactos de especificación.
 - Se diseñó la arquitectura de agentes/subagentes y el ciclo SDD, y se creó la rama de trabajo.
 - La configuración ya está versionada: `AGENTS.md`, `opencode.jsonc`, seis comandos, la skill `spec-driven` y el índice de specs (pasos 4–8 completados).
-- Descubrimiento de agentes y comandos en la TUI **confirmado** (paso 9). Las specs 001 a 004 están cerradas con CI verde; la spec 004 (listado y búsqueda de clientes) se mergeó en el PR #15.
+- Descubrimiento de agentes y comandos en la TUI **confirmado** (paso 9). Las specs 001 a 005 están cerradas con CI verde; la spec 005 (catálogo de productos/servicios) se mergeó en el PR #16.
 
 ## Decisiones tomadas
 
@@ -68,6 +68,8 @@ Ciclo de trabajo: **`/spec.new` → `/spec.plan` → `/spec.tasks` → `/spec.im
 - [x] **Paso 14** — Spec 003 (menú principal): plan → tareas → implementación → verificación → revisión → PR #13 mergeado en `main` y spec cerrada.
 - [x] **Paso 21** — Spec 004 (F-02) verificada y sincronizada en `verificado`; commits `a1c182a` y `6d338df`, pusheados por el usuario.
 - [x] **Paso 22** — PR #15 mergeado en `main` (`32c4605`) con CI verde; cierre documental de la spec 004 y sincronización de F-02 en `cerrado`.
+- [x] **Paso 23** — PR #16 mergeado en `main` con merge commit `382ce84` y CI verde (run `46270932705`).
+- [x] **Paso 24** — Cierre documental de la spec 005: `verificado` → `cerrado`, PR #16, F-03 `cerrado` en el roadmap y publicación en `main`.
 
 ## Registro de progreso
 
@@ -113,14 +115,20 @@ Ciclo de trabajo: **`/spec.new` → `/spec.plan` → `/spec.tasks` → `/spec.im
 26. PR #15 mergeado en `main` (`32c4605`); vuelta a `main` con `git pull --ff-only`. Se actualizaron `spec.md`, `review.md`, `docs/specs/README.md`, `docs/ROADMAP.md` y este registro para cerrar la spec 004.
 27. Con confirmación humana se publicó el cierre documental en `origin/main` y se eliminó la rama local `feature/004-listado-busqueda-clientes`; la rama remota se conserva.
 
+### 2026-11-29 — Sesión 6
+
+28. Spec 005 (F-03): push de `feature/005-catalogo-productos-servicios` y apertura del PR #16; la regla `git push * → deny` de `opencode.jsonc` se habilitó solo durante el push y se restauró después (JSON validado). CI inicial con "Build y checks estáticos" en verde y "Tests instrumentados (API 37)" pendiente; `gh pr checks 16 --watch --interval 30` terminó con ambos jobs en verde, run `46270932705` (2m1s y 6m3s).
+29. PR #16 mergeado en `main` con merge commit `382ce84dfb8fe5bbcc248162e3350ff9e76b01d2`; vuelta a `main` con `git pull --ff-only`. El comando `gh pr merge 16 --merge` informó que ya estaba mergeado; se verificó el estado `MERGED` y el SHA del merge commit antes de continuar.
+30. Cierre documental sin tocar código: `spec.md` (`cerrado`, PR #16 y CA marcados), `review.md` (CI, merge commit y conclusión de CA cumplidos), `docs/specs/README.md`, `docs/ROADMAP.md` (F-03 `cerrado`, siguiente F-04) y este registro. Se publica directo en `main` con el commit de cierre, sin PR nuevo; la regla de push se habilitó solo durante la publicación y quedó restaurada en `deny`.
+
 ## Riesgos y pendientes
 
 - **Riesgo menor:** la allowlist `./gradlew *` es amplia; conviene estrecharla tras la primera semana de uso.
 - **Sin bloqueadores técnicos:** la toolchain, el linting y el emulador ya están validados en `docs/SETUP.md`.
-- **Sin PRs abiertos:** #10 a #15 están mergeados en `main`, con CI verde. El cierre documental de la spec 004 está publicado en `main`.
-- **Sin specs pendientes de cierre:** 001, 002, 003 y 004 están `cerradas`. El destino `Clientes` y la acción `Buscar` están habilitados; los demás destinos y acciones permanecen deshabilitados hasta que sus specs se verifiquen.
-- **Nota:** el cambio de base a `main` no dispara `pull_request`, por eso el primer CI de 001 fue `workflow_dispatch` (`45818074320`, verde sobre `5c4d4b6`). El push del commit de cierre `0e05b47` generó el run de PR `45820009036`, también en verde.
+- **Sin PRs abiertos:** #10 a #16 están mergeados en `main`, con CI verde. El cierre documental de la spec 005 está publicado en `main`.
+- **Sin specs pendientes de cierre:** 001, 002, 003, 004 y 005 están `cerradas`. El destino `Clientes` está habilitado con `Buscar`; el destino `Presupuestos` está habilitado con un hub (`Catálogo` disponible; creación de presupuestos con `Próximamente` hasta F-04). `Operaciones`, `Configuración`, `Sincronizar`, `Reportes`, `Exportar` y `Acerca de` siguen deshabilitados.
+- **Nota:** CI del PR #16 en el run `46270932705`, jobs "Build y checks estáticos" y "Tests instrumentados (API 37)" en verde; la regla `git push *` se habilitó únicamente durante los push de la spec 005 y se restauró a `deny` con JSON validado.
 
 ## Siguiente paso
 
-Continuar con F-03 (catálogo de productos/servicios) y F-04 (crear presupuesto), MVP pendientes de spec. El cierre de la spec 004 está publicado en `main` y la rama local `feature/004-listado-busqueda-clientes` se eliminó tras el merge.
+Continuar con **F-04 Crear presupuesto** (MVP, sin spec): seleccionar cliente, agregar ítems del catálogo, cantidades, fecha y validez. El cierre de la spec 005 está publicado en `main`; el hub de `Presupuestos` ya expone `Catálogo` y la entrada de creación sigue deshabilitada hasta que F-04 tenga spec verificada.
