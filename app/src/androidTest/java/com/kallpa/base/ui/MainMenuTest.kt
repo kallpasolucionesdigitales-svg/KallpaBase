@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import com.kallpa.base.testing.FakeCatalogRepository
 import com.kallpa.base.testing.FakeClientRepository
 import org.junit.Rule
 import org.junit.Test
@@ -27,7 +28,7 @@ class MainMenuTest {
 
         composeTestRule.setContent {
             MaterialTheme {
-                MainScreen(repository = repository)
+                MainScreen(repository = repository, catalogRepository = FakeCatalogRepository())
             }
         }
         composeTestRule.waitForIdle()
@@ -49,12 +50,14 @@ class MainMenuTest {
 
         composeTestRule.setContent {
             MaterialTheme {
-                MainScreen(repository = repository)
+                MainScreen(repository = repository, catalogRepository = FakeCatalogRepository())
             }
         }
         composeTestRule.waitForIdle()
 
-        MainDestination.entries.filter { !it.enabled }.forEach { destination ->
+        MainDestination.entries.filter {
+            it != MainDestination.BUDGETS && !it.enabled
+        }.forEach { destination ->
             composeTestRule
                 .onNodeWithContentDescription(destination.contentDescription)
                 .performTouchInput { click() }
@@ -71,19 +74,59 @@ class MainMenuTest {
 
         composeTestRule.setContent {
             MaterialTheme {
-                MainScreen(repository = repository)
+                MainScreen(repository = repository, catalogRepository = FakeCatalogRepository())
             }
         }
         composeTestRule.waitForIdle()
 
-        MainDestination.entries.filter { !it.enabled }.forEach { destination ->
+        MainDestination.entries.filter {
+            it != MainDestination.BUDGETS && !it.enabled
+        }.forEach { destination ->
             composeTestRule
                 .onNodeWithContentDescription(destination.contentDescription)
                 .assertIsDisplayed()
                 .assertIsNotEnabled()
         }
-        composeTestRule.onAllNodesWithText("Próximamente").assertCountEquals(2)
+        composeTestRule.onAllNodesWithText("Próximamente").assertCountEquals(1)
         composeTestRule.onNodeWithText("Fase 2").assertIsDisplayed()
+    }
+
+    @Test
+    fun destinoPresupuestos_habilitadoConHub() {
+        val repository = FakeClientRepository()
+
+        composeTestRule.setContent {
+            MaterialTheme {
+                MainScreen(repository = repository, catalogRepository = FakeCatalogRepository())
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule
+            .onNodeWithContentDescription(MainDestination.BUDGETS.contentDescription)
+            .assertIsDisplayed()
+            .assertIsEnabled()
+            .performClick()
+        composeTestRule
+            .onNodeWithContentDescription("Catálogo, disponible")
+            .assertIsDisplayed()
+            .assertIsEnabled()
+        composeTestRule
+            .onNodeWithContentDescription("Presupuestos, no disponible, Próximamente")
+            .assertIsDisplayed()
+            .assertIsNotEnabled()
+        composeTestRule
+            .onNodeWithContentDescription("Presupuestos, no disponible, Próximamente")
+            .performTouchInput { click() }
+        composeTestRule
+            .onNodeWithContentDescription(MainDestination.BUDGETS.contentDescription)
+            .assertIsSelected()
+        composeTestRule
+            .onNodeWithContentDescription(MainDestination.OPERATIONS.contentDescription)
+            .assertIsNotEnabled()
+        composeTestRule
+            .onNodeWithContentDescription(MainDestination.SETTINGS.contentDescription)
+            .assertIsNotEnabled()
     }
 
     @Test
@@ -92,7 +135,7 @@ class MainMenuTest {
 
         composeTestRule.setContent {
             MaterialTheme {
-                MainScreen(repository = repository)
+                MainScreen(repository = repository, catalogRepository = FakeCatalogRepository())
             }
         }
         composeTestRule.waitForIdle()
@@ -114,5 +157,36 @@ class MainMenuTest {
                 .assertIsDisplayed()
                 .assertIsNotEnabled()
         }
+    }
+
+    @Test
+    fun barraSuperior_porDestino() {
+        val repository = FakeClientRepository()
+
+        composeTestRule.setContent {
+            MaterialTheme {
+                MainScreen(repository = repository, catalogRepository = FakeCatalogRepository())
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule
+            .onNodeWithContentDescription("Buscar clientes")
+            .assertIsDisplayed()
+            .assertIsEnabled()
+        composeTestRule
+            .onNodeWithContentDescription(MainDestination.BUDGETS.contentDescription)
+            .performClick()
+        composeTestRule
+            .onNodeWithContentDescription("Buscar, no disponible")
+            .assertIsDisplayed()
+            .assertIsNotEnabled()
+        composeTestRule
+            .onNodeWithContentDescription(MainDestination.CLIENTS.contentDescription)
+            .performClick()
+        composeTestRule
+            .onNodeWithContentDescription("Buscar clientes")
+            .assertIsDisplayed()
+            .assertIsEnabled()
     }
 }

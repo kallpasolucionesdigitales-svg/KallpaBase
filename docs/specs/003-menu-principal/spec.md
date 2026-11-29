@@ -64,6 +64,6 @@ El menú debe mostrar la estructura completa de la aplicación desde el inicio, 
 ## Riesgos y decisiones abiertas
 
 - Los ítems deshabilitados no responden a pulsaciones; si se quiere feedback al tocarlos, habrá que cambiar la decisión a “habilitados con pantalla de próximamente” y actualizar esta spec.
-- Al verificarse la spec de `Presupuestos` (F-04), su destino debe pasar a habilitado y esta spec debe actualizarse junto con el roadmap.
+- **Actualización (spec 005, F-03):** el destino `Presupuestos` pasó a estar habilitado con un hub: `Catálogo` disponible y entrada `Presupuestos` deshabilitada con `Próximamente` hasta F-04. `Buscar` queda habilitado solo en `Clientes`; `Operaciones` y `Configuración` siguen deshabilitados. El cambio se documenta en la tabla de navegación de `docs/ROADMAP.md` y en `docs/specs/005-catalogo-productos-servicios/review.md`.
 - El contenido de `Acerca de` y el diseño del overflow quedan por definir; por ahora solo se comprueba que las acciones están presentes y deshabilitadas.
 - `Navigation Compose` se incorporará más adelante si aparecen deep links o un back stack con múltiples niveles.
