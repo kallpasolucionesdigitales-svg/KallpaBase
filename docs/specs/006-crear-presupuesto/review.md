@@ -2,11 +2,11 @@
 
 - Rama: `feature/006-crear-presupuesto`
 - Fecha: 2026-11-29
-- Estado: verificado
+- Estado: cerrado
 
 ## Resumen
 
-Se habilita la creación de presupuestos desde el hub y desde la ficha de cliente, con líneas tomadas del catálogo, cálculo determinista en céntimos, descuento e impuesto globales, estados con vencimiento derivado y entrega por PDF, imagen, email y WhatsApp. La base pasa a la versión 3 con `MIGRATION_2_3`, conservando clientes e ítems. Se añade `androidx-core-ktx` para `FileProvider` y `drawToBitmap`; el estado `enviado` se fija solo tras confirmación explícita. No se hace `commit`, `push` ni PR.
+Se habilita la creación de presupuestos desde el hub y desde la ficha de cliente, con líneas tomadas del catálogo, cálculo determinista en céntimos, descuento e impuesto globales, estados con vencimiento derivado y entrega por PDF, imagen, email y WhatsApp. La base pasa a la versión 3 con `MIGRATION_2_3`, conservando clientes e ítems. Se añade `androidx-core-ktx` para `FileProvider` y `drawToBitmap`; el estado `enviado` se fija solo tras confirmación explícita. El cambio se publicó en el PR #17 y se mergeó en `main` (`56ccb5a`).
 
 ## Cobertura de criterios de aceptación
 
@@ -39,7 +39,7 @@ Se habilita la creación de presupuestos desde el hub y desde la ficha de client
 - `docs/specs/003-menu-principal/spec.md`: apéndice que registra la habilitación de la creación dentro del hub sin añadir un quinto destino; `Operaciones` y `Configuración` siguen deshabilitados.
 - `docs/specs/004-listado-busqueda-clientes/spec.md`: apéndice que registra `Nuevo presupuesto` en la ficha, con el cliente preseleccionado y sin tocar sus datos.
 - `docs/specs/005-catalogo-productos-servicios/spec.md`: apéndice que registra las seis columnas nuevas y `MIGRATION_2_3`, sin cambios en el alta, edición ni desactivación.
-- `docs/specs/README.md` e índice: la fila 006 pasa a `verificado`; no se registra PR porque no se hizo `push`.
+- `docs/specs/README.md` e índice: la fila 006 pasa a `cerrado` con enlace al PR #17.
 
 ## Verificación
 
@@ -47,6 +47,7 @@ Se habilita la creación de presupuestos desde el hub y desde la ficha de client
 - Puerta local: `./gradlew --no-daemon ktlintCheck detekt lint test assembleDebug` → **BUILD SUCCESSFUL in 1m 4s** (64 tareas: 3 ejecutadas y 61 al día), con `ktlintCheck`, `detekt`, `lint`, `test` y `assembleDebug` en verde.
 - Instrumentadas: `./gradlew --no-daemon connectedAndroidTest` en `KallpaBase_API37` → **BUILD SUCCESSFUL in 4m 5s**, **62 tests, 0 fallos, 0 errores, 0 omitidos**. Una ejecución intermedia quedó invalidada porque el emulador se desconectó (`adb: device offline`); se reinició el AVD y la ejecución final fue verde.
 - `git diff --check`: limpio.
+- CI del PR #17 (run `46310981603`): "Build y checks estáticos" en 3m0s y "Tests instrumentados (API 37)" en 7m4s, ambos en verde. Merge en `main` como `56ccb5a`.
 
 ## Hallazgos
 
@@ -61,4 +62,4 @@ Se habilita la creación de presupuestos desde el hub y desde la ficha de client
 
 ## Conclusión
 
-Los 20 criterios de aceptación están verificados y las 20 tareas completadas. No se hicieron `commit`, `push` ni PR; los cambios quedan en el árbol de trabajo de `feature/006-crear-presupuesto` a la espera de revisión humana.
+Los 20 criterios de aceptación están verificados y las 20 tareas completadas. El PR #17 fue mergeado en `main` (`56ccb5a`) con CI en verde, por lo que la spec pasa a `cerrado`.

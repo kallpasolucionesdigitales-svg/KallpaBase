@@ -1,7 +1,8 @@
 # 006 — Crear presupuesto
 
-- Estado: verificado
+- Estado: cerrado
 - Rama: `feature/006-crear-presupuesto`
+- PR: https://github.com/kallpasolucionesdigitales-svg/KallpaBase/pull/17
 - Fecha: 2026-11-29
 - Relación: F-04 (crear presupuesto), F-05 (cálculo de totales), F-07 (estados y vencimiento), F-08 (listado por cliente, alcance mínimo), F-09 (PDF), F-10 (email/WhatsApp) y F-24 (captura/imagen del presupuesto) del roadmap (módulo `Presupuestos`). Se apoya en las specs cerradas 002 (clientes y persistencia), 003 (navegación), 004 (búsqueda y ficha) y 005 (catálogo). F-16 queda pendiente.
 
