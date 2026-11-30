@@ -21,9 +21,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.kallpa.base.data.BudgetRepository
 import com.kallpa.base.data.CatalogRepository
 import com.kallpa.base.data.ClientRepository
+import com.kallpa.base.data.EmptyBudgetRepository
 import com.kallpa.base.data.EmptyCatalogRepository
+import com.kallpa.base.domain.BudgetClock
+import com.kallpa.base.domain.SystemBudgetClock
+import com.kallpa.base.share.BudgetSharer
+import com.kallpa.base.share.EmptyBudgetSharer
 import com.kallpa.base.ui.budgets.BudgetsScreen
 import com.kallpa.base.ui.clients.ClientsScreen
 
@@ -70,10 +76,15 @@ enum class MainDestination(
 fun MainScreen(
     repository: ClientRepository,
     catalogRepository: CatalogRepository = EmptyCatalogRepository,
+    budgetRepository: BudgetRepository = EmptyBudgetRepository,
+    clock: BudgetClock = SystemBudgetClock,
+    budgetSharer: BudgetSharer = EmptyBudgetSharer,
+    onNewBudgetFromClient: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var selectedDestination by rememberSaveable { mutableStateOf(MainDestination.CLIENTS) }
     var searchRequest by rememberSaveable { mutableStateOf(0) }
+    var pendingBudgetClientId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
         modifier = modifier,
@@ -96,9 +107,20 @@ fun MainScreen(
                 repository = repository,
                 modifier = Modifier.padding(paddingValues),
                 searchRequest = searchRequest,
+                onNewBudgetClick = { clientId ->
+                    pendingBudgetClientId = clientId
+                    onNewBudgetFromClient(clientId)
+                    selectedDestination = MainDestination.BUDGETS
+                },
             )
             MainDestination.BUDGETS -> BudgetsScreen(
                 catalogRepository = catalogRepository,
+                clientRepository = repository,
+                budgetRepository = budgetRepository,
+                budgetSharer = budgetSharer,
+                clock = clock,
+                initialClientId = pendingBudgetClientId,
+                onInitialClientConsumed = { pendingBudgetClientId = null },
                 modifier = Modifier.padding(paddingValues),
             )
             MainDestination.OPERATIONS,

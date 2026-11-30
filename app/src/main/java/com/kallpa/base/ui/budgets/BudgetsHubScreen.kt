@@ -14,7 +14,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun BudgetsHubScreen(onCatalogClick: () -> Unit, modifier: Modifier = Modifier) {
+fun BudgetsHubScreen(
+    onCatalogClick: () -> Unit,
+    onBudgetsClick: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -32,16 +36,10 @@ fun BudgetsHubScreen(onCatalogClick: () -> Unit, modifier: Modifier = Modifier) 
             Text("Catálogo")
         }
         Button(
-            onClick = {},
-            enabled = false,
-            modifier = Modifier.semantics {
-                contentDescription = "Presupuestos, no disponible, Próximamente"
-            },
+            onClick = onBudgetsClick,
+            modifier = Modifier.semantics { contentDescription = "Abrir presupuestos" },
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Presupuestos")
-                Text("Próximamente")
-            }
+            Text("Presupuestos")
         }
     }
 }

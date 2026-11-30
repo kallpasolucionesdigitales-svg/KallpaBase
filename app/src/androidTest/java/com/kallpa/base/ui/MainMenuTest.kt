@@ -112,12 +112,15 @@ class MainMenuTest {
             .assertIsDisplayed()
             .assertIsEnabled()
         composeTestRule
-            .onNodeWithContentDescription("Presupuestos, no disponible, Próximamente")
+            .onNodeWithContentDescription("Abrir presupuestos")
             .assertIsDisplayed()
-            .assertIsNotEnabled()
+            .assertIsEnabled()
         composeTestRule
-            .onNodeWithContentDescription("Presupuestos, no disponible, Próximamente")
-            .performTouchInput { click() }
+            .onNodeWithContentDescription("Abrir presupuestos")
+            .performClick()
+        composeTestRule
+            .onNodeWithText("Presupuestos guardados")
+            .assertIsDisplayed()
         composeTestRule
             .onNodeWithContentDescription(MainDestination.BUDGETS.contentDescription)
             .assertIsSelected()
@@ -127,6 +130,33 @@ class MainMenuTest {
         composeTestRule
             .onNodeWithContentDescription(MainDestination.SETTINGS.contentDescription)
             .assertIsNotEnabled()
+    }
+
+    @Test
+    fun destinoPresupuestos_conCreacionHabilitada() {
+        composeTestRule.setContent {
+            MaterialTheme {
+                MainScreen(
+                    repository = FakeClientRepository(),
+                    catalogRepository = FakeCatalogRepository(),
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule
+            .onNodeWithContentDescription(MainDestination.BUDGETS.contentDescription)
+            .performClick()
+        composeTestRule
+            .onNodeWithContentDescription("Abrir presupuestos")
+            .performClick()
+        composeTestRule
+            .onNodeWithContentDescription("Nuevo presupuesto")
+            .performClick()
+
+        composeTestRule.onNodeWithText("Catálogo activo").assertIsDisplayed()
+        // Solo el destino `Configuración` conserva su indicador `Próximamente`.
+        composeTestRule.onAllNodesWithText("Próximamente").assertCountEquals(1)
     }
 
     @Test

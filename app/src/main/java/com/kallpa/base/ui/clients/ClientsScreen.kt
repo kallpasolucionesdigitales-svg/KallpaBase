@@ -36,7 +36,12 @@ import com.kallpa.base.domain.SearchClientsUseCase
 
 @Composable
 fun ClientsScreen(repository: ClientRepository, modifier: Modifier = Modifier) {
-    ClientsScreen(repository = repository, modifier = modifier, searchRequest = 0)
+    ClientsScreen(
+        repository = repository,
+        modifier = modifier,
+        searchRequest = 0,
+        onNewBudgetClick = {},
+    )
 }
 
 @Composable
@@ -44,6 +49,7 @@ internal fun ClientsScreen(
     repository: ClientRepository,
     modifier: Modifier = Modifier,
     searchRequest: Int,
+    onNewBudgetClick: (String) -> Unit = {},
 ) {
     val state = rememberClientsState(repository)
     var query by rememberSaveable { mutableStateOf("") }
@@ -77,6 +83,7 @@ internal fun ClientsScreen(
         onCancelForm = state::onCancelForm,
         onConfirmDelete = state::onConfirmDelete,
         onCancelDelete = state::onCancelDelete,
+        onNewBudgetClick = onNewBudgetClick,
         modifier = modifier,
     )
 }
@@ -100,6 +107,7 @@ private fun ClientsContent(
     onCancelForm: () -> Unit,
     onConfirmDelete: () -> Unit,
     onCancelDelete: () -> Unit,
+    onNewBudgetClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -195,6 +203,7 @@ private fun ClientsContent(
                 client = client,
                 onCloseClick = onCloseDetail,
                 onEditClick = onEditFromDetail,
+                onNewBudgetClick = { onNewBudgetClick(client.id) },
             )
         }
     }
@@ -232,7 +241,12 @@ private fun ClientRow(
 }
 
 @Composable
-private fun ClientDetailDialog(client: Client, onCloseClick: () -> Unit, onEditClick: () -> Unit) {
+private fun ClientDetailDialog(
+    client: Client,
+    onCloseClick: () -> Unit,
+    onEditClick: () -> Unit,
+    onNewBudgetClick: () -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onCloseClick,
         title = { Text("Ficha de cliente") },
@@ -242,6 +256,12 @@ private fun ClientDetailDialog(client: Client, onCloseClick: () -> Unit, onEditC
                 client.email?.takeIf { it.isNotBlank() }?.let { Text(it) }
                 client.telefono?.takeIf { it.isNotBlank() }?.let { Text(it) }
                 client.direccion?.takeIf { it.isNotBlank() }?.let { Text(it) }
+                Button(
+                    onClick = onNewBudgetClick,
+                    modifier = Modifier.semantics { contentDescription = "Nuevo presupuesto" },
+                ) {
+                    Text("Nuevo presupuesto")
+                }
             }
         },
         confirmButton = {
