@@ -7,6 +7,7 @@ import com.kallpa.base.domain.CatalogPriceFormatter
 import java.io.Serializable
 import java.math.BigDecimal
 import java.math.RoundingMode
+import java.util.UUID
 
 enum class BudgetFormDialog { NONE, CLIENTES }
 
@@ -16,7 +17,7 @@ data class BudgetFormDraft(
     val lines: List<BudgetLineDraft> = emptyList(),
     val descuentoText: String = "0",
     val impuestoText: String = "0",
-    val vigenciaDias: Int = Budget.DEFAULT_VIGENCIA_DIAS,
+    val vigenciaText: String = Budget.DEFAULT_VIGENCIA_DIAS.toString(),
     val dialog: BudgetFormDialog = BudgetFormDialog.NONE,
 ) : Serializable {
     private companion object {
@@ -58,7 +59,7 @@ fun BudgetFormDraft.toDomain(id: String, fechaEmisionMillis: Long): Budget = Bud
     id = id,
     clienteId = clienteId.trim(),
     fechaEmisionMillis = fechaEmisionMillis,
-    vigenciaDias = vigenciaDias.coerceAtLeast(1),
+    vigenciaDias = vigenciaText.trim().toIntOrNull() ?: 0,
     descuentoGlobalBps = percentToBps(descuentoText),
     impuestoGlobalBps = percentToBps(impuestoText),
     lines = lines.map(BudgetLineDraft::toDomain),
@@ -69,7 +70,7 @@ fun Budget.toDraft(): BudgetFormDraft = BudgetFormDraft(
     lines = lines.map(BudgetLine::toDraft),
     descuentoText = decimalText(descuentoGlobalBps.toLong(), 100),
     impuestoText = decimalText(impuestoGlobalBps.toLong(), 100),
-    vigenciaDias = vigenciaDias,
+    vigenciaText = vigenciaDias.toString(),
 )
 
 private fun BudgetLineDraft.toDomain(): BudgetLine = BudgetLine(
@@ -85,6 +86,36 @@ private fun BudgetLineDraft.toDomain(): BudgetLine = BudgetLine(
     margenGananciaBps = margenGananciaBps,
     precioUnitarioManualCents = CatalogPriceFormatter.parseCents(precioManualText),
 )
+
+/** Guarda el formulario sobre el presupuesto original, conservando id, estado y fechas. */
+fun BudgetFormDraft.applyTo(budget: Budget): Budget = toDomain(budget.id, budget.fechaEmisionMillis)
+    .copy(
+        estado = budget.estado,
+        fechaEnvioMillis = budget.fechaEnvioMillis,
+        fechaVencimientoMillis = budget.fechaVencimientoMillis,
+    )
+
+/** Copia del formulario como presupuesto nuevo, con un id nuevo por línea (CA-17). */
+fun BudgetFormDraft.toNewBudget(id: String, fechaEmisionMillis: Long): Budget {
+    val budget = toDomain(id, fechaEmisionMillis)
+    return budget.copy(
+        lines = budget.lines.map { it.copy(id = UUID.randomUUID().toString()) },
+    )
+}
+
+/** Actualiza el snapshot desde el catálogo sin tocar cantidad ni precio manual. */
+fun BudgetLineDraft.updatedFrom(item: CatalogItem?): BudgetLineDraft = when {
+    item == null || !item.activo -> this
+    else -> copy(
+        descripcion = item.descripcion,
+        costoMaterialCents = item.costoMaterialCents,
+        costoInsumosCents = item.costoInsumosCents,
+        horasText = decimalText(item.horasCents, 100),
+        tarifaHoraText = CatalogPriceFormatter.format(item.tarifaHoraCents).removePrefix("$"),
+        gastosFijosPorHoraCents = item.gastosFijosPorHoraCents,
+        margenGananciaBps = item.margenGananciaBps,
+    )
+}
 
 private fun BudgetLine.toDraft(): BudgetLineDraft = BudgetLineDraft(
     id = id,

@@ -40,7 +40,12 @@ fun BudgetFormScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Nuevo presupuesto", style = MaterialTheme.typography.headlineMedium)
+        val titulo = if (state.uiState.editingBudgetId == null) {
+            "Nuevo presupuesto"
+        } else {
+            "Editar presupuesto"
+        }
+        Text(titulo, style = MaterialTheme.typography.headlineMedium)
         Button(
             onClick = state::openClientPicker,
             modifier = Modifier.semantics { contentDescription = "Seleccionar cliente" },
@@ -92,14 +97,16 @@ fun BudgetFormScreen(
                 .semantics { contentDescription = "Impuesto" },
         )
         OutlinedTextField(
-            value = draft.vigenciaDias.toString(),
+            value = draft.vigenciaText,
             onValueChange = { state.onGlobalChange(BudgetGlobalField.VIGENCIA, it) },
             label = { Text("Vigencia (días)") },
             singleLine = true,
+            isError = validation?.vigenciaError != null,
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics { contentDescription = "Vigencia" },
         )
+        validation?.vigenciaError?.let { ErrorText(it) }
 
         Text("Subtotal: ${CatalogPriceFormatter.format(totals.subtotalCents)}")
         Text("Ganancia: ${CatalogPriceFormatter.format(totals.lines.sumOf { it.gananciaCents })}")
@@ -109,10 +116,21 @@ fun BudgetFormScreen(
 
         Button(
             onClick = { state.save(onSaved) },
+            enabled = !state.uiState.isSaving,
             modifier = Modifier.semantics { contentDescription = "Guardar presupuesto" },
         ) {
             Text("Guardar presupuesto")
         }
+        if (state.uiState.editingBudgetId != null) {
+            Button(
+                onClick = state::saveAsNew,
+                enabled = !state.uiState.isSaving,
+                modifier = Modifier.semantics { contentDescription = "Guardar como nuevo" },
+            ) {
+                Text("Guardar como nuevo")
+            }
+        }
+        state.uiState.message?.let { ErrorText(it) }
         Button(
             onClick = onCancel,
             modifier = Modifier.semantics { contentDescription = "Cancelar presupuesto" },
@@ -204,6 +222,12 @@ private fun BudgetLineEditor(
                     .fillMaxWidth()
                     .semantics { contentDescription = "Precio unitario de ${line.descripcion}" },
             )
+            Button(
+                onClick = { state.refreshLineFromCatalog(line.id) },
+                modifier = Modifier.semantics { contentDescription = "Actualizar desde catálogo" },
+            ) {
+                Text("Actualizar desde catálogo")
+            }
             Button(
                 onClick = { state.removeLine(line.id) },
                 modifier = Modifier.semantics {

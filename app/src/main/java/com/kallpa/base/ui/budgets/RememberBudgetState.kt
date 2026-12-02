@@ -26,6 +26,8 @@ fun rememberBudgetState(
 ): BudgetState {
     val scope = rememberCoroutineScope()
     var savedDraft by rememberSaveable { mutableStateOf(BudgetFormDraft()) }
+    var savedEditingBudgetId by rememberSaveable { mutableStateOf<String?>(null) }
+    var savedSelectedBudgetId by rememberSaveable { mutableStateOf<String?>(null) }
     val state =
         remember(
             budgetRepository,
@@ -45,7 +47,11 @@ fun rememberBudgetState(
                 clock = clock,
                 scope = scope,
                 initialDraft = savedDraft,
+                initialEditingBudgetId = savedEditingBudgetId,
+                initialSelectedBudgetId = savedSelectedBudgetId,
                 onDraftChange = { savedDraft = it },
+                onEditingBudgetIdChange = { savedEditingBudgetId = it },
+                onSelectedBudgetIdChange = { savedSelectedBudgetId = it },
             )
         }
     LaunchedEffect(state) { state.load() }
