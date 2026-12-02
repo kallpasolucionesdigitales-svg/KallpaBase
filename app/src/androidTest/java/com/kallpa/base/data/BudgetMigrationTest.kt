@@ -31,7 +31,7 @@ class BudgetMigrationTest {
     @Test
     fun migraV2AV3ConservandoDatos() = runBlocking {
         database = Room.databaseBuilder(context, KallpaDatabase::class.java, databaseName)
-            .addMigrations(KallpaDatabase.MIGRATION_2_3)
+            .addMigrations(KallpaDatabase.MIGRATION_2_3, KallpaDatabase.MIGRATION_3_4)
             .build()
 
         assertEquals("Ana Pérez", RoomClientRepository(database.clientDao()).list().single().nombre)
@@ -44,6 +44,22 @@ class BudgetMigrationTest {
         val connection = database.openHelper.writableDatabase
         assertTrue(hasTable(connection, "budget"))
         assertTrue(hasTable(connection, "budget_item"))
+        assertTrue(hasTable(connection, "business_settings"))
+        assertTrue(hasColumn(connection, "budget", "numero"))
+    }
+
+    private fun hasColumn(
+        db: androidx.sqlite.db.SupportSQLiteDatabase,
+        table: String,
+        column: String,
+    ): Boolean {
+        val cursor = db.query("PRAGMA table_info(`$table`)")
+        return cursor.use {
+            while (it.moveToNext()) {
+                if (it.getString(it.getColumnIndexOrThrow("name")) == column) return true
+            }
+            false
+        }
     }
 
     private fun createV2Schema() {

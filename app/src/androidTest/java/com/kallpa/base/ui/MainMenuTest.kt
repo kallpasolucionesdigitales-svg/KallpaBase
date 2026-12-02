@@ -87,7 +87,7 @@ class MainMenuTest {
                 .assertIsDisplayed()
                 .assertIsNotEnabled()
         }
-        composeTestRule.onAllNodesWithText("Próximamente").assertCountEquals(1)
+        composeTestRule.onAllNodesWithText("Próximamente").assertCountEquals(0)
         composeTestRule.onNodeWithText("Fase 2").assertIsDisplayed()
     }
 
@@ -129,7 +129,7 @@ class MainMenuTest {
             .assertIsNotEnabled()
         composeTestRule
             .onNodeWithContentDescription(MainDestination.SETTINGS.contentDescription)
-            .assertIsNotEnabled()
+            .assertIsEnabled()
     }
 
     @Test
@@ -155,8 +155,35 @@ class MainMenuTest {
             .performClick()
 
         composeTestRule.onNodeWithText("Catálogo activo").assertIsDisplayed()
-        // Solo el destino `Configuración` conserva su indicador `Próximamente`.
-        composeTestRule.onAllNodesWithText("Próximamente").assertCountEquals(1)
+        composeTestRule.onAllNodesWithText("Próximamente").assertCountEquals(0)
+    }
+
+    @Test
+    fun destinoConfiguracion_abreFormulario() {
+        composeTestRule.setContent {
+            MaterialTheme {
+                MainScreen(
+                    repository = FakeClientRepository(),
+                    catalogRepository = FakeCatalogRepository(),
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule
+            .onNodeWithContentDescription(MainDestination.SETTINGS.contentDescription)
+            .assertIsEnabled()
+            .performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule
+            .onNodeWithContentDescription(MainDestination.SETTINGS.contentDescription)
+            .assertIsSelected()
+        composeTestRule.onNodeWithContentDescription("Título, Configuración").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Datos del negocio").assertIsDisplayed()
+        composeTestRule
+            .onNodeWithContentDescription("Nombre o razón social")
+            .assertIsDisplayed()
     }
 
     @Test

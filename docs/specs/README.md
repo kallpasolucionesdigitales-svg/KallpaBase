@@ -24,3 +24,4 @@ El inventario de funcionalidades, prioridades y decisiones de producto está en 
 | 005 | Catálogo de productos/servicios | cerrado | `feature/005-catalogo-productos-servicios` | [#16](https://github.com/kallpasolucionesdigitales-svg/KallpaBase/pull/16) |
 | 006 | Presupuestos: creación, estados y entrega | cerrado | `feature/006-crear-presupuesto` | [#17](https://github.com/kallpasolucionesdigitales-svg/KallpaBase/pull/17) |
 | 007 | Editar y duplicar presupuestos | cerrado | `feature/007-editar-duplicar-presupuestos` | [#19](https://github.com/kallpasolucionesdigitales-svg/KallpaBase/pull/19) |
+| 008 | Configuración del negocio | verificado | `feature/008-configuracion-negocio` | — |

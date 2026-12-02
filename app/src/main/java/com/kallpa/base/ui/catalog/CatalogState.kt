@@ -11,6 +11,7 @@ import com.kallpa.base.domain.CatalogValidator
 import com.kallpa.base.domain.CreateCatalogItemUseCase
 import com.kallpa.base.domain.DeactivateCatalogItemUseCase
 import com.kallpa.base.domain.ListCatalogItemsUseCase
+import com.kallpa.base.domain.MoneyFormatter
 import com.kallpa.base.domain.ReactivateCatalogItemUseCase
 import com.kallpa.base.domain.SearchCatalogItemsUseCase
 import com.kallpa.base.domain.UpdateCatalogItemUseCase
@@ -22,6 +23,7 @@ import kotlinx.coroutines.launch
 class CatalogState internal constructor(
     private val repository: CatalogRepository,
     private val scope: CoroutineScope,
+    private val moneyFormatter: MoneyFormatter = MoneyFormatter.Default,
 ) {
     var uiState by mutableStateOf(CatalogUiState())
         private set
@@ -48,7 +50,7 @@ class CatalogState internal constructor(
         uiState = uiState.copy(
             form = CatalogFormState(
                 descripcion = item.descripcion,
-                precio = CatalogPriceFormatter.format(item.precioBaseCents).removePrefix("$"),
+                precio = moneyFormatter.formatPlain(item.precioBaseCents),
             ),
             editingId = item.id,
         )

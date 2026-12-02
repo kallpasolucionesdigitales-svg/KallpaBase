@@ -1,6 +1,8 @@
 package com.kallpa.base.ui
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -9,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import com.kallpa.base.domain.BusinessSettings
 import com.kallpa.base.domain.CatalogItem
 import com.kallpa.base.domain.Client
 import com.kallpa.base.testing.FakeBudgetClock
@@ -124,6 +127,34 @@ class BudgetFormTest {
             .assertIsDisplayed()
         assertTrue(runBlocking { budgetRepository.list() }.isEmpty())
     }
+
+    @Test
+    fun formularioNuevoPrecargaImpuestoYVigencia() {
+        composeTestRule.setContent {
+            MaterialTheme {
+                val state = rememberTestBudgetState(
+                    budgetRepository = budgetRepository,
+                    clientRepository = clientRepository,
+                    catalogRepository = catalogRepository,
+                    sharer = FakeBudgetSharer(),
+                    clock = FakeBudgetClock(),
+                    settings = BusinessSettings(impuestoBps = 2150, vigenciaDias = 30),
+                )
+                LaunchedEffect(Unit) { state.newForm() }
+                BudgetFormScreen(state = state, onSaved = {}, onCancel = {})
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        assertEquals("21.5", editableText("Impuesto"))
+        assertEquals("30", editableText("Vigencia"))
+    }
+
+    private fun editableText(contentDescription: String): String = composeTestRule
+        .onNodeWithContentDescription(contentDescription)
+        .fetchSemanticsNode()
+        .config[SemanticsProperties.EditableText]
+        .text
 
     private fun setForm() {
         composeTestRule.setContent {

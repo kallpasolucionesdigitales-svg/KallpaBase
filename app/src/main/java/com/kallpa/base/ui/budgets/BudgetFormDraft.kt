@@ -2,8 +2,10 @@ package com.kallpa.base.ui.budgets
 
 import com.kallpa.base.domain.Budget
 import com.kallpa.base.domain.BudgetLine
+import com.kallpa.base.domain.BusinessSettings
 import com.kallpa.base.domain.CatalogItem
 import com.kallpa.base.domain.CatalogPriceFormatter
+import com.kallpa.base.domain.MoneyFormatter
 import java.io.Serializable
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -20,8 +22,16 @@ data class BudgetFormDraft(
     val vigenciaText: String = Budget.DEFAULT_VIGENCIA_DIAS.toString(),
     val dialog: BudgetFormDialog = BudgetFormDialog.NONE,
 ) : Serializable {
-    private companion object {
-        const val serialVersionUID: Long = 1L
+    companion object {
+        private const val serialVersionUID: Long = 1L
+
+        /** Formulario nuevo con impuesto y vigencia precargados desde la configuración (RF-9). */
+        fun newFrom(settings: BusinessSettings, clienteId: String): BudgetFormDraft =
+            BudgetFormDraft(
+                clienteId = clienteId,
+                impuestoText = settings.impuestoPorcentajeText(),
+                vigenciaText = settings.vigenciaDias.toString(),
+            )
     }
 }
 
@@ -43,14 +53,17 @@ data class BudgetLineDraft(
     }
 }
 
-fun CatalogItem.toDraftLine(id: String): BudgetLineDraft = BudgetLineDraft(
+fun CatalogItem.toDraftLine(
+    id: String,
+    moneyFormatter: MoneyFormatter = MoneyFormatter.Default,
+): BudgetLineDraft = BudgetLineDraft(
     id = id,
     catalogItemId = this.id,
     descripcion = descripcion,
     costoMaterialCents = costoMaterialCents,
     costoInsumosCents = costoInsumosCents,
     horasText = decimalText(horasCents, 100),
-    tarifaHoraText = CatalogPriceFormatter.format(tarifaHoraCents).removePrefix("$"),
+    tarifaHoraText = moneyFormatter.formatPlain(tarifaHoraCents),
     gastosFijosPorHoraCents = gastosFijosPorHoraCents,
     margenGananciaBps = margenGananciaBps,
 )
@@ -65,13 +78,14 @@ fun BudgetFormDraft.toDomain(id: String, fechaEmisionMillis: Long): Budget = Bud
     lines = lines.map(BudgetLineDraft::toDomain),
 )
 
-fun Budget.toDraft(): BudgetFormDraft = BudgetFormDraft(
-    clienteId = clienteId,
-    lines = lines.map(BudgetLine::toDraft),
-    descuentoText = decimalText(descuentoGlobalBps.toLong(), 100),
-    impuestoText = decimalText(impuestoGlobalBps.toLong(), 100),
-    vigenciaText = vigenciaDias.toString(),
-)
+fun Budget.toDraft(moneyFormatter: MoneyFormatter = MoneyFormatter.Default): BudgetFormDraft =
+    BudgetFormDraft(
+        clienteId = clienteId,
+        lines = lines.map { it.toDraft(moneyFormatter) },
+        descuentoText = decimalText(descuentoGlobalBps.toLong(), 100),
+        impuestoText = decimalText(impuestoGlobalBps.toLong(), 100),
+        vigenciaText = vigenciaDias.toString(),
+    )
 
 private fun BudgetLineDraft.toDomain(): BudgetLine = BudgetLine(
     id = id,
@@ -87,9 +101,10 @@ private fun BudgetLineDraft.toDomain(): BudgetLine = BudgetLine(
     precioUnitarioManualCents = CatalogPriceFormatter.parseCents(precioManualText),
 )
 
-/** Guarda el formulario sobre el presupuesto original, conservando id, estado y fechas. */
+/** Guarda el formulario sobre el presupuesto original, conservando id, número, estado y fechas. */
 fun BudgetFormDraft.applyTo(budget: Budget): Budget = toDomain(budget.id, budget.fechaEmisionMillis)
     .copy(
+        numero = budget.numero,
         estado = budget.estado,
         fechaEnvioMillis = budget.fechaEnvioMillis,
         fechaVencimientoMillis = budget.fechaVencimientoMillis,
@@ -104,20 +119,23 @@ fun BudgetFormDraft.toNewBudget(id: String, fechaEmisionMillis: Long): Budget {
 }
 
 /** Actualiza el snapshot desde el catálogo sin tocar cantidad ni precio manual. */
-fun BudgetLineDraft.updatedFrom(item: CatalogItem?): BudgetLineDraft = when {
+fun BudgetLineDraft.updatedFrom(
+    item: CatalogItem?,
+    moneyFormatter: MoneyFormatter = MoneyFormatter.Default,
+): BudgetLineDraft = when {
     item == null || !item.activo -> this
     else -> copy(
         descripcion = item.descripcion,
         costoMaterialCents = item.costoMaterialCents,
         costoInsumosCents = item.costoInsumosCents,
         horasText = decimalText(item.horasCents, 100),
-        tarifaHoraText = CatalogPriceFormatter.format(item.tarifaHoraCents).removePrefix("$"),
+        tarifaHoraText = moneyFormatter.formatPlain(item.tarifaHoraCents),
         gastosFijosPorHoraCents = item.gastosFijosPorHoraCents,
         margenGananciaBps = item.margenGananciaBps,
     )
 }
 
-private fun BudgetLine.toDraft(): BudgetLineDraft = BudgetLineDraft(
+private fun BudgetLine.toDraft(moneyFormatter: MoneyFormatter): BudgetLineDraft = BudgetLineDraft(
     id = id,
     catalogItemId = catalogItemId,
     descripcion = descripcion,
@@ -125,12 +143,10 @@ private fun BudgetLine.toDraft(): BudgetLineDraft = BudgetLineDraft(
     costoMaterialCents = costoMaterialCents,
     costoInsumosCents = costoInsumosCents,
     horasText = decimalText(horasCents, 100),
-    tarifaHoraText = CatalogPriceFormatter.format(tarifaHoraCents).removePrefix("$"),
+    tarifaHoraText = moneyFormatter.formatPlain(tarifaHoraCents),
     gastosFijosPorHoraCents = gastosFijosPorHoraCents,
     margenGananciaBps = margenGananciaBps,
-    precioManualText = precioUnitarioManualCents?.let {
-        CatalogPriceFormatter.format(it).removePrefix("$")
-    }.orEmpty(),
+    precioManualText = precioUnitarioManualCents?.let { moneyFormatter.formatPlain(it) }.orEmpty(),
 )
 
 private fun percentToBps(input: String): Int = decimalToUnits(input, 100).toInt()

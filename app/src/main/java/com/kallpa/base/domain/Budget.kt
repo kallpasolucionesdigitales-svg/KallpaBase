@@ -4,6 +4,7 @@ package com.kallpa.base.domain
 data class Budget(
     val id: String,
     val clienteId: String,
+    val numero: String = "",
     val estado: BudgetState = BudgetState.BORRADOR,
     val fechaEmisionMillis: Long,
     val fechaEnvioMillis: Long? = null,

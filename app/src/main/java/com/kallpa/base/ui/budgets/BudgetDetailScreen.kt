@@ -24,7 +24,6 @@ import com.kallpa.base.domain.Budget
 import com.kallpa.base.domain.BudgetCalculator
 import com.kallpa.base.domain.BudgetState as DomainBudgetState
 import com.kallpa.base.domain.BudgetStateMachine
-import com.kallpa.base.domain.CatalogPriceFormatter
 import com.kallpa.base.domain.canEditInPlace
 import com.kallpa.base.share.BudgetAttachment
 import com.kallpa.base.share.BudgetChannel
@@ -50,6 +49,7 @@ fun BudgetDetailScreen(
         return
     }
     val totals = state.totals(budget)
+    val moneyFormatter = state.moneyFormatter
 
     Column(
         modifier = modifier
@@ -59,6 +59,9 @@ fun BudgetDetailScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text("Detalle del presupuesto", style = MaterialTheme.typography.headlineMedium)
+        if (budget.numero.isNotEmpty()) {
+            Text("Número: ${budget.numero}")
+        }
         Text(state.uiState.clientName(budget.clienteId))
         Text("Estado: ${budget.estado.label}")
         Text("Vigencia: ${budget.vigenciaDias} días")
@@ -71,19 +74,19 @@ fun BudgetDetailScreen(
                     val lineTotals = BudgetCalculator.calculateLine(line)
                     Text(
                         "${line.descripcion} x ${line.cantidad}: " +
-                            CatalogPriceFormatter.format(lineTotals.precioLineaCents),
+                            moneyFormatter.format(lineTotals.precioLineaCents),
                     )
                     Text(
                         "Ganancia (${line.margenGananciaBps / 100} %): " +
-                            CatalogPriceFormatter.format(lineTotals.gananciaCents),
+                            moneyFormatter.format(lineTotals.gananciaCents),
                     )
                 }
             }
         }
-        Text("Subtotal: ${CatalogPriceFormatter.format(totals.subtotalCents)}")
-        Text("Descuento: ${CatalogPriceFormatter.format(totals.descuentoCents)}")
-        Text("Impuesto: ${CatalogPriceFormatter.format(totals.impuestoCents)}")
-        Text("Monto final: ${CatalogPriceFormatter.format(totals.montoFinalCents)}")
+        Text("Subtotal: ${moneyFormatter.format(totals.subtotalCents)}")
+        Text("Descuento: ${moneyFormatter.format(totals.descuentoCents)}")
+        Text("Impuesto: ${moneyFormatter.format(totals.impuestoCents)}")
+        Text("Monto final: ${moneyFormatter.format(totals.montoFinalCents)}")
 
         EditDuplicateActions(budget, onEditClick, onDuplicateClick)
         BudgetActions(budget, state)

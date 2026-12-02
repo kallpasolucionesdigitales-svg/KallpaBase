@@ -19,7 +19,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.kallpa.base.domain.BudgetLineTotals
-import com.kallpa.base.domain.CatalogPriceFormatter
 
 @Composable
 fun BudgetFormScreen(
@@ -108,11 +107,12 @@ fun BudgetFormScreen(
         )
         validation?.vigenciaError?.let { ErrorText(it) }
 
-        Text("Subtotal: ${CatalogPriceFormatter.format(totals.subtotalCents)}")
-        Text("Ganancia: ${CatalogPriceFormatter.format(totals.lines.sumOf { it.gananciaCents })}")
-        Text("Descuento: ${CatalogPriceFormatter.format(totals.descuentoCents)}")
-        Text("Impuesto: ${CatalogPriceFormatter.format(totals.impuestoCents)}")
-        Text("Monto final: ${CatalogPriceFormatter.format(totals.montoFinalCents)}")
+        val moneyFormatter = state.moneyFormatter
+        Text("Subtotal: ${moneyFormatter.format(totals.subtotalCents)}")
+        Text("Ganancia: ${moneyFormatter.format(totals.lines.sumOf { it.gananciaCents })}")
+        Text("Descuento: ${moneyFormatter.format(totals.descuentoCents)}")
+        Text("Impuesto: ${moneyFormatter.format(totals.impuestoCents)}")
+        Text("Monto final: ${moneyFormatter.format(totals.montoFinalCents)}")
 
         Button(
             onClick = { state.save(onSaved) },
@@ -177,8 +177,9 @@ private fun BudgetLineEditor(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(line.descripcion, style = MaterialTheme.typography.titleSmall)
-            Text("Costo: ${CatalogPriceFormatter.format(totals?.costoLineaCents ?: 0L)}")
-            val ganancia = CatalogPriceFormatter.format(totals?.gananciaCents ?: 0L)
+            val moneyFormatter = state.moneyFormatter
+            Text("Costo: ${moneyFormatter.format(totals?.costoLineaCents ?: 0L)}")
+            val ganancia = moneyFormatter.format(totals?.gananciaCents ?: 0L)
             Text("Ganancia (${line.margenGananciaBps / 100} %): $ganancia")
             if (totals?.precioBajoCosto == true) {
                 Text("Precio por debajo del costo", color = MaterialTheme.colorScheme.error)
