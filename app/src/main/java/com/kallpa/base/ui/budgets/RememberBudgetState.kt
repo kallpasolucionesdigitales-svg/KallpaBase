@@ -12,6 +12,8 @@ import com.kallpa.base.data.BudgetRepository
 import com.kallpa.base.data.CatalogRepository
 import com.kallpa.base.data.ClientRepository
 import com.kallpa.base.domain.BudgetClock
+import com.kallpa.base.domain.BusinessSettings
+import com.kallpa.base.domain.MoneyFormatter
 import com.kallpa.base.share.BudgetDocumentRenderer
 import com.kallpa.base.share.BudgetSharer
 
@@ -23,6 +25,8 @@ fun rememberBudgetState(
     sharer: BudgetSharer,
     renderer: BudgetDocumentRenderer,
     clock: BudgetClock,
+    settings: BusinessSettings = BusinessSettings.Default,
+    moneyFormatter: MoneyFormatter = MoneyFormatter.Default,
 ): BudgetState {
     val scope = rememberCoroutineScope()
     var savedDraft by rememberSaveable { mutableStateOf(BudgetFormDraft()) }
@@ -36,6 +40,8 @@ fun rememberBudgetState(
             sharer,
             renderer,
             clock,
+            settings,
+            moneyFormatter,
             scope,
         ) {
             BudgetState(
@@ -46,6 +52,8 @@ fun rememberBudgetState(
                 renderer = renderer,
                 clock = clock,
                 scope = scope,
+                settings = settings,
+                moneyFormatter = moneyFormatter,
                 initialDraft = savedDraft,
                 initialEditingBudgetId = savedEditingBudgetId,
                 initialSelectedBudgetId = savedSelectedBudgetId,

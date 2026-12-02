@@ -18,6 +18,11 @@ data class BudgetDocumentData(
     val montoFinal: String,
     val estado: String,
     val vigencia: String,
+    val emisorNombre: String = "",
+    val emisorIdentificacion: String = "",
+    val emisorTelefono: String = "",
+    val emisorEmail: String = "",
+    val numero: String = "",
 )
 
 /** Genera el PDF y la imagen del documento sin librerías externas (API 19+). */
@@ -55,17 +60,23 @@ class BudgetDocumentRenderer(private val context: Context) {
             textSize = TEXT_SIZE
             isAntiAlias = true
         }
-        val rows = listOf(
-            "Presupuesto",
-            "Cliente: ${data.cliente}",
-        ) + data.lineas + listOf(
-            "Subtotal: ${data.subtotal}",
-            "Descuento: ${data.descuento}",
-            "Impuesto: ${data.impuesto}",
-            "Monto final: ${data.montoFinal}",
-            "Estado: ${data.estado}",
-            "Vigencia: ${data.vigencia}",
-        )
+        val rows = buildList {
+            data.emisorNombre.takeIf { it.isNotBlank() }?.let(::add)
+            data.emisorIdentificacion.takeIf { it.isNotBlank() }
+                ?.let { add("Identificación fiscal: $it") }
+            data.emisorTelefono.takeIf { it.isNotBlank() }?.let { add("Teléfono: $it") }
+            data.emisorEmail.takeIf { it.isNotBlank() }?.let { add("Email: $it") }
+            data.numero.takeIf { it.isNotBlank() }?.let { add("Número: $it") }
+            add("Presupuesto")
+            add("Cliente: ${data.cliente}")
+            addAll(data.lineas)
+            add("Subtotal: ${data.subtotal}")
+            add("Descuento: ${data.descuento}")
+            add("Impuesto: ${data.impuesto}")
+            add("Monto final: ${data.montoFinal}")
+            add("Estado: ${data.estado}")
+            add("Vigencia: ${data.vigencia}")
+        }
         rows.forEachIndexed { index, row ->
             canvas.drawText(row.take(MAX_CHARS), MARGIN, MARGIN + (index + 1) * LINE_HEIGHT, paint)
         }

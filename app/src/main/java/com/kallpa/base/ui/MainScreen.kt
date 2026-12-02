@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,16 +23,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.kallpa.base.data.BudgetRepository
+import com.kallpa.base.data.BusinessSettingsRepository
 import com.kallpa.base.data.CatalogRepository
 import com.kallpa.base.data.ClientRepository
 import com.kallpa.base.data.EmptyBudgetRepository
+import com.kallpa.base.data.EmptyBusinessSettingsRepository
 import com.kallpa.base.data.EmptyCatalogRepository
 import com.kallpa.base.domain.BudgetClock
+import com.kallpa.base.domain.BusinessSettings
 import com.kallpa.base.domain.SystemBudgetClock
 import com.kallpa.base.share.BudgetSharer
 import com.kallpa.base.share.EmptyBudgetSharer
 import com.kallpa.base.ui.budgets.BudgetsScreen
 import com.kallpa.base.ui.clients.ClientsScreen
+import com.kallpa.base.ui.settings.SettingsScreen
 
 private const val SEARCH_DESCRIPTION = "Buscar clientes"
 private const val SEARCH_UNAVAILABLE_DESCRIPTION = "Buscar, no disponible"
@@ -66,9 +71,9 @@ enum class MainDestination(
     ),
     SETTINGS(
         title = "Configuración",
-        indicator = "Próximamente",
-        enabled = false,
-        contentDescription = "Configuración, no disponible, Próximamente",
+        indicator = null,
+        enabled = true,
+        contentDescription = "Configuración, disponible",
     ),
 }
 
@@ -77,6 +82,7 @@ fun MainScreen(
     repository: ClientRepository,
     catalogRepository: CatalogRepository = EmptyCatalogRepository,
     budgetRepository: BudgetRepository = EmptyBudgetRepository,
+    settingsRepository: BusinessSettingsRepository = EmptyBusinessSettingsRepository,
     clock: BudgetClock = SystemBudgetClock,
     budgetSharer: BudgetSharer = EmptyBudgetSharer,
     onNewBudgetFromClient: (String) -> Unit = {},
@@ -85,6 +91,10 @@ fun MainScreen(
     var selectedDestination by rememberSaveable { mutableStateOf(MainDestination.CLIENTS) }
     var searchRequest by rememberSaveable { mutableStateOf(0) }
     var pendingBudgetClientId by rememberSaveable { mutableStateOf<String?>(null) }
+    // RNF-5: se lee una vez por arranque y se mantiene en memoria.
+    var settings by remember(settingsRepository) { mutableStateOf(BusinessSettings.Default) }
+    LaunchedEffect(settingsRepository) { settings = settingsRepository.get() }
+    val moneyFormatter = remember(settings) { settings.moneyFormatter() }
 
     Scaffold(
         modifier = modifier,
@@ -119,13 +129,18 @@ fun MainScreen(
                 budgetRepository = budgetRepository,
                 budgetSharer = budgetSharer,
                 clock = clock,
+                settings = settings,
+                moneyFormatter = moneyFormatter,
                 initialClientId = pendingBudgetClientId,
                 onInitialClientConsumed = { pendingBudgetClientId = null },
                 modifier = Modifier.padding(paddingValues),
             )
-            MainDestination.OPERATIONS,
-            MainDestination.SETTINGS,
-            -> Unit
+            MainDestination.SETTINGS -> SettingsScreen(
+                repository = settingsRepository,
+                onSaved = { settings = it },
+                modifier = Modifier.padding(paddingValues),
+            )
+            MainDestination.OPERATIONS -> Unit
         }
     }
 }
