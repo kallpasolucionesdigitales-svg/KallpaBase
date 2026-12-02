@@ -1,7 +1,8 @@
 # 007 — Editar y duplicar presupuestos
 
-- Estado: verificado
+- Estado: cerrado
 - Rama: `feature/007-editar-duplicar-presupuestos`
+- PR: https://github.com/kallpasolucionesdigitales-svg/KallpaBase/pull/19
 - Fecha: 2026-11-30
 - Relación: F-06 del roadmap (módulo `Presupuestos`, prioridad `MVP`). Se apoya en la spec 006, cerrada, que crea, calcula, cambia de estado y entrega presupuestos, y declara explícitamente la edición y duplicación como no-objetivo. No afecta a F-16 (configuración global), pendiente.
 

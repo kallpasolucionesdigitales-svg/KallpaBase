@@ -125,15 +125,16 @@ Ciclo de trabajo: **`/spec.new` → `/spec.plan` → `/spec.tasks` → `/spec.im
 
 31. Spec 006 (F-04/F-05, F-07/F-08 parcial, F-09/F-10/F-24): el commit `d86daff` ya estaba pusheado y el PR #17 fue abierto y mergeado en `main` (`56ccb5a`) con CI en verde (run `46310981603`: "Build y checks estáticos" 3m0s y "Tests instrumentados (API 37)" 7m4s). El PR #18 (dependabot, bump de AGP `9.5.2 → 9.5.3`) también fue mergeado (`5f8d980`) con CI en verde (run `46355492905`). Vuelta a `main` con `git pull --ff-only`.
 32. Cierre documental de la spec 006 sin tocar código: `spec.md` (`cerrado`, PR #17), `review.md` (CI, merge y conclusión corregidos: el commit/push/PR sí se hicieron), `docs/specs/README.md`, `docs/ROADMAP.md` (F-04, F-05, F-07, F-08 parcial, F-09, F-10 y F-24 `cerrados`; siguiente F-06) y este registro.
+33. Spec 007 (F-06): PR #19 mergeado en `main` (`fd754e8`) con CI en verde (run `46778863436`: «Build y checks estáticos» 2m32s y «Tests instrumentados (API 37)» 8m16s); cierre documental sin tocar código: `spec.md` (`cerrado`, PR #19), `review.md` (CI, merge y conclusión), `docs/specs/README.md`, `docs/ROADMAP.md` (F-06 `cerrado`, siguiente F-16) y este registro. Se publica directo en `main` con el commit de cierre, sin PR nuevo.
 
 ## Riesgos y pendientes
 
 - **Riesgo menor:** la allowlist `./gradlew *` es amplia; conviene estrecharla tras la primera semana de uso.
 - **Sin bloqueadores técnicos:** la toolchain, el linting y el emulador ya están validados en `docs/SETUP.md`.
-- **Sin PRs abiertos:** #10 a #18 están mergeados en `main`, con CI verde. El cierre documental de la spec 006 está pendiente de publicación.
-- **Sin specs pendientes de cierre:** 001 a 006 están `cerradas`. El destino `Clientes` está habilitado con `Buscar`; el destino `Presupuestos` está habilitado con un hub (`Catálogo`, creación, listado, detalle y entrega disponibles). `Operaciones`, `Configuración`, `Sincronizar`, `Reportes`, `Exportar` y `Acerca de` siguen deshabilitados.
-- **Nota:** CI del PR #17 en el run `46310981603` y del PR #18 en el `46355492905`, jobs "Build y checks estáticos" y "Tests instrumentados (API 37)" en verde; la regla `git push *` sigue en `deny` y solo se habilita durante los push autorizados.
+- **Sin PRs abiertos:** #10 a #19 están mergeados en `main`, con CI verde. El cierre documental de la spec 007 está pendiente de publicación.
+- **Sin specs pendientes de cierre:** 001 a 007 están `cerradas`. El destino `Clientes` está habilitado con `Buscar`; el destino `Presupuestos` está habilitado con un hub (`Catálogo`, creación, listado, detalle, edición, duplicación y entrega disponibles). `Operaciones`, `Configuración`, `Sincronizar`, `Reportes`, `Exportar` y `Acerca de` siguen deshabilitados.
+- **Nota:** CI del PR #19 en el run `46778863436`, jobs "Build y checks estáticos" y "Tests instrumentados (API 37)" en verde; la regla `git push *` sigue en `deny` y solo se habilita durante los push autorizados.
 
 ## Siguiente paso
 
-Continuar con **F-06 Editar y duplicar presupuestos** (MVP, sin spec): modificar borradores y reutilizar un presupuesto como base. El cierre de la spec 006 se publica en `main` junto con este registro; el hub de `Presupuestos` ya expone creación, listado, detalle y entrega. Queda pendiente **F-16 Configuración del negocio** (moneda, impuesto global, datos del emisor, numeración y validez por defecto).
+Continuar con **F-16 Configuración del negocio** (MVP, sin spec): moneda, impuesto global, datos del emisor, numeración y validez por defecto. La spec 007 queda cerrada y el hub de `Presupuestos` expone edición, duplicación y `Guardar como nuevo` además de creación, listado, detalle y entrega.

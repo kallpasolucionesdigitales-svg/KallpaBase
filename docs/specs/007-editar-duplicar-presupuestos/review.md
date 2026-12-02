@@ -88,6 +88,6 @@ Comprobaciones adicionales:
 
 ## Conclusión
 
-La spec 007 **es apta para verificar y cerrar**. No quedan hallazgos abiertos y los 18 CA tienen evidencia automatizada. Queda pendiente, con confirmación humana, el commit y la apertura del PR; la CI del PR debe confirmar los dos jobs (`build` e `instrumented-test`) antes de marcar la spec como `cerrado`.
+La spec 007 **queda cerrada**. No quedan hallazgos abiertos y los 18 CA tienen evidencia automatizada. El PR [#19](https://github.com/kallpasolucionesdigitales-svg/KallpaBase/pull/19) se mergeó en `main` (`fd754e8`) con los dos jobs de `Android CI` en verde en el run `46778863436` (`Build y checks estáticos` 2m32s e `Tests instrumentados (API 37)` 8m16s).
 
 Riesgo residual menor: si la composición se destruye mientras un guardado está en curso, `rememberCoroutineScope` cancela la corrutina; Room mantiene la transacción atómica y el estado se reconstruye al volver, pero no hay reintento automático. No afecta a los CA y queda fuera del alcance de esta spec.
