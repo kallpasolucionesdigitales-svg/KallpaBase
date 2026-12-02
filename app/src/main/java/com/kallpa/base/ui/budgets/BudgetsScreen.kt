@@ -69,6 +69,9 @@ fun BudgetsScreen(
                 state.openDetail(id)
                 section = BudgetSection.DETAIL
             },
+            onDuplicateClick = { id ->
+                state.duplicate(id) { section = BudgetSection.FORM }
+            },
             onBackClick = { section = BudgetSection.HUB },
             modifier = modifier,
         )
@@ -80,6 +83,13 @@ fun BudgetsScreen(
         )
         BudgetSection.DETAIL -> BudgetDetailScreen(
             state = state,
+            onEditClick = { id ->
+                state.edit(id)
+                section = BudgetSection.FORM
+            },
+            onDuplicateClick = { id ->
+                state.duplicate(id) { section = BudgetSection.FORM }
+            },
             onBackClick = { section = BudgetSection.LIST },
             modifier = modifier,
         )

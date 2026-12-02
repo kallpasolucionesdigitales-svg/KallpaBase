@@ -12,15 +12,19 @@ import com.kallpa.base.domain.BudgetCalculator
 import com.kallpa.base.domain.BudgetClock
 import com.kallpa.base.domain.BudgetState as DomainBudgetState
 import com.kallpa.base.domain.BudgetStateMachine
+import com.kallpa.base.domain.BudgetValidationResult
 import com.kallpa.base.domain.BudgetValidator
 import com.kallpa.base.domain.CatalogItem
 import com.kallpa.base.domain.CatalogPriceFormatter
+import com.kallpa.base.domain.canEditInPlace
+import com.kallpa.base.domain.duplicate
 import com.kallpa.base.share.BudgetAttachment
 import com.kallpa.base.share.BudgetChannel
 import com.kallpa.base.share.BudgetDocumentData
 import com.kallpa.base.share.BudgetDocumentRenderer
 import com.kallpa.base.share.BudgetShareRequest
 import com.kallpa.base.share.BudgetSharer
+import com.kallpa.base.share.budgetDocumentData
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -41,9 +45,19 @@ class BudgetState internal constructor(
     private val clock: BudgetClock,
     private val scope: CoroutineScope,
     initialDraft: BudgetFormDraft = BudgetFormDraft(),
+    initialEditingBudgetId: String? = null,
+    initialSelectedBudgetId: String? = null,
     private val onDraftChange: (BudgetFormDraft) -> Unit = {},
+    private val onEditingBudgetIdChange: (String?) -> Unit = {},
+    private val onSelectedBudgetIdChange: (String?) -> Unit = {},
 ) {
-    var uiState by mutableStateOf(BudgetUiState(draft = initialDraft))
+    var uiState by mutableStateOf(
+        BudgetUiState(
+            draft = initialDraft,
+            editingBudgetId = initialEditingBudgetId,
+            selectedBudgetId = initialSelectedBudgetId,
+        ),
+    )
         private set
 
     fun load() {
@@ -59,16 +73,56 @@ class BudgetState internal constructor(
 
     fun newForm(clienteId: String = "") {
         setDraft(BudgetFormDraft(clienteId = clienteId))
-        uiState = uiState.copy(validation = null, message = null)
+        uiState = uiState.copy(editingBudgetId = null, validation = null, message = null)
+        onEditingBudgetIdChange(null)
+    }
+
+    fun edit(id: String) {
+        val budget = uiState.budgets.firstOrNull { it.id == id } ?: return
+        if (!budget.canEditInPlace()) return
+        setDraft(budget.toDraft())
+        uiState = uiState.copy(editingBudgetId = id, validation = null, message = null)
+        onEditingBudgetIdChange(id)
+    }
+
+    fun duplicate(id: String, onDuplicated: () -> Unit = {}) {
+        if (uiState.isSaving) return
+        val budget = uiState.budgets.firstOrNull { it.id == id } ?: return
+        val copy = budget.duplicate(UUID.randomUUID().toString(), clock.nowMillis())
+        uiState = uiState.copy(isSaving = true, message = null)
+        scope.launch {
+            runCatching {
+                budgetRepository.save(copy)
+                budgetRepository.list()
+            }.onSuccess { budgets ->
+                setDraft(copy.toDraft())
+                uiState = uiState.copy(
+                    budgets = budgets,
+                    editingBudgetId = copy.id,
+                    validation = null,
+                    message = null,
+                    isSaving = false,
+                )
+                onEditingBudgetIdChange(copy.id)
+                onDuplicated()
+            }.onFailure {
+                uiState = uiState.copy(
+                    message = "No se pudo duplicar el presupuesto",
+                    isSaving = false,
+                )
+            }
+        }
     }
 
     fun openDetail(id: String) {
         uiState =
             uiState.copy(selectedBudgetId = id, pendingSendConfirmation = false, message = null)
+        onSelectedBudgetIdChange(id)
     }
 
     fun closeDetail() {
         uiState = uiState.copy(selectedBudgetId = null, pendingSendConfirmation = false)
+        onSelectedBudgetIdChange(null)
     }
 
     fun selectClient(id: String) {
@@ -118,15 +172,109 @@ class BudgetState internal constructor(
             when (field) {
                 BudgetGlobalField.DESCUENTO -> draft.copy(descuentoText = value)
                 BudgetGlobalField.IMPUESTO -> draft.copy(impuestoText = value)
-                BudgetGlobalField.VIGENCIA -> draft.copy(
-                    vigenciaDias = value.toIntOrNull()?.coerceAtLeast(1) ?: 1,
-                )
+                BudgetGlobalField.VIGENCIA -> draft.copy(vigenciaText = value)
             },
         )
+        uiState = uiState.copy(validation = null)
+    }
+
+    fun refreshLineFromCatalog(lineId: String) {
+        val draft = uiState.draft
+        val line = draft.lines.firstOrNull { it.id == lineId } ?: return
+        val item = uiState.catalogItems.firstOrNull {
+            it.id == line.catalogItemId && it.activo
+        }
+        val refreshed = line.updatedFrom(item)
+        if (refreshed === line) {
+            uiState = uiState.copy(message = "El producto no está disponible en el catálogo activo")
+            return
+        }
+        setDraft(draft.copy(lines = draft.lines.map { if (it.id == lineId) refreshed else it }))
+        uiState = uiState.copy(validation = null, message = null)
     }
 
     fun save(onSaved: () -> Unit) {
+        if (uiState.isSaving) return
         val draft = uiState.draft
+        val validation = validateDraft(draft)
+        if (!validation.isValid) {
+            uiState = uiState.copy(validation = validation)
+            return
+        }
+        val editingId = uiState.editingBudgetId
+        uiState = uiState.copy(isSaving = true, message = null)
+        scope.launch {
+            runCatching {
+                if (editingId == null) {
+                    budgetRepository.save(
+                        draft.toDomain(UUID.randomUUID().toString(), clock.nowMillis()),
+                    )
+                } else {
+                    val original = budgetRepository.get(editingId)
+                    if (original == null || !original.canEditInPlace()) {
+                        throw BudgetNotEditableException()
+                    }
+                    budgetRepository.save(draft.applyTo(original))
+                }
+                budgetRepository.list()
+            }.onSuccess { budgets ->
+                setDraft(BudgetFormDraft())
+                uiState = uiState.copy(
+                    budgets = budgets,
+                    validation = null,
+                    editingBudgetId = null,
+                    message = null,
+                    isSaving = false,
+                )
+                onEditingBudgetIdChange(null)
+                onSaved()
+            }.onFailure { error ->
+                uiState = uiState.copy(
+                    message = if (error is BudgetNotEditableException) {
+                        error.message.orEmpty()
+                    } else {
+                        "No se pudo guardar el presupuesto"
+                    },
+                    isSaving = false,
+                )
+            }
+        }
+    }
+
+    fun saveAsNew() {
+        if (uiState.isSaving) return
+        val draft = uiState.draft
+        val validation = validateDraft(draft)
+        if (!validation.isValid) {
+            uiState = uiState.copy(validation = validation)
+            return
+        }
+        val copy = draft.toNewBudget(UUID.randomUUID().toString(), clock.nowMillis())
+        uiState = uiState.copy(isSaving = true, message = null)
+        scope.launch {
+            runCatching {
+                budgetRepository.save(copy)
+                budgetRepository.list()
+            }.onSuccess { budgets ->
+                setDraft(copy.toDraft())
+                uiState = uiState.copy(
+                    budgets = budgets,
+                    validation = null,
+                    editingBudgetId = copy.id,
+                    message = null,
+                    isSaving = false,
+                )
+                onEditingBudgetIdChange(copy.id)
+            }.onFailure {
+                uiState = uiState.copy(
+                    message = "No se pudo guardar como nuevo",
+                    isSaving = false,
+                )
+            }
+        }
+    }
+
+    private fun validateDraft(draft: BudgetFormDraft): BudgetValidationResult {
         val invalidPrices = draft.lines
             .filter { line ->
                 line.precioManualText.isNotBlank() &&
@@ -134,18 +282,7 @@ class BudgetState internal constructor(
             }
             .map { it.id }
             .toSet()
-        val budget = draft.toDomain(UUID.randomUUID().toString(), clock.nowMillis())
-        val validation = BudgetValidator.validate(budget, invalidPrices)
-        if (!validation.isValid) {
-            uiState = uiState.copy(validation = validation)
-            return
-        }
-        scope.launch {
-            budgetRepository.save(budget)
-            setDraft(BudgetFormDraft())
-            uiState = uiState.copy(budgets = budgetRepository.list(), validation = null)
-            onSaved()
-        }
+        return BudgetValidator.validate(draft.toDomain("", clock.nowMillis()), invalidPrices)
     }
 
     fun setState(id: String, state: DomainBudgetState) {
@@ -197,26 +334,8 @@ class BudgetState internal constructor(
 
     fun totals(budget: Budget) = BudgetCalculator.calculate(budget)
 
-    fun documentData(budget: Budget): BudgetDocumentData {
-        val totals = totals(budget)
-        val client = uiState.clients.firstOrNull { it.id == budget.clienteId }
-        return BudgetDocumentData(
-            cliente = client?.nombre ?: "Cliente desconocido",
-            lineas = budget.lines.mapIndexed { index, line ->
-                val lineTotals = totals.lines.getOrNull(index)
-                val price = lineTotals?.precioLineaCents
-                    ?.let(CatalogPriceFormatter::format)
-                    .orEmpty()
-                "${line.descripcion} x ${line.cantidad}: $price"
-            },
-            subtotal = CatalogPriceFormatter.format(totals.subtotalCents),
-            descuento = CatalogPriceFormatter.format(totals.descuentoCents),
-            impuesto = CatalogPriceFormatter.format(totals.impuestoCents),
-            montoFinal = CatalogPriceFormatter.format(totals.montoFinalCents),
-            estado = budget.estado.label,
-            vigencia = "${budget.vigenciaDias} días",
-        )
-    }
+    fun documentData(budget: Budget): BudgetDocumentData =
+        budgetDocumentData(budget, uiState.clientName(budget.clienteId))
 
     fun share(budget: Budget, channel: BudgetChannel, attachment: BudgetAttachment): Boolean {
         val client = uiState.clients.firstOrNull { it.id == budget.clienteId }
@@ -264,3 +383,5 @@ class BudgetState internal constructor(
         }
     }
 }
+
+private class BudgetNotEditableException : IllegalStateException("El presupuesto ya no es editable")

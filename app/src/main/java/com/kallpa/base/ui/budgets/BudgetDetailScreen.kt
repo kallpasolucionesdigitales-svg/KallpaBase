@@ -12,6 +12,10 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -21,6 +25,7 @@ import com.kallpa.base.domain.BudgetCalculator
 import com.kallpa.base.domain.BudgetState as DomainBudgetState
 import com.kallpa.base.domain.BudgetStateMachine
 import com.kallpa.base.domain.CatalogPriceFormatter
+import com.kallpa.base.domain.canEditInPlace
 import com.kallpa.base.share.BudgetAttachment
 import com.kallpa.base.share.BudgetChannel
 
@@ -34,6 +39,8 @@ private val actionLabels = mapOf(
 @Composable
 fun BudgetDetailScreen(
     state: BudgetState,
+    onEditClick: (String) -> Unit = {},
+    onDuplicateClick: (String) -> Unit = {},
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -78,6 +85,7 @@ fun BudgetDetailScreen(
         Text("Impuesto: ${CatalogPriceFormatter.format(totals.impuestoCents)}")
         Text("Monto final: ${CatalogPriceFormatter.format(totals.montoFinalCents)}")
 
+        EditDuplicateActions(budget, onEditClick, onDuplicateClick)
         BudgetActions(budget, state)
         DeliveryActions(budget, state)
 
@@ -107,6 +115,54 @@ fun BudgetDetailScreen(
                 Button(
                     onClick = state::dismissSendConfirmation,
                     modifier = Modifier.semantics { contentDescription = "No marcar envío" },
+                ) {
+                    Text("No")
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun EditDuplicateActions(
+    budget: Budget,
+    onEditClick: (String) -> Unit,
+    onDuplicateClick: (String) -> Unit,
+) {
+    var confirmDuplicate by rememberSaveable { mutableStateOf(false) }
+    if (budget.canEditInPlace()) {
+        Button(
+            onClick = { onEditClick(budget.id) },
+            modifier = Modifier.semantics { contentDescription = "Editar presupuesto" },
+        ) {
+            Text("Editar presupuesto")
+        }
+    }
+    Button(
+        onClick = { confirmDuplicate = true },
+        modifier = Modifier.semantics { contentDescription = "Duplicar presupuesto" },
+    ) {
+        Text("Duplicar presupuesto")
+    }
+    if (confirmDuplicate) {
+        AlertDialog(
+            onDismissRequest = { confirmDuplicate = false },
+            title = { Text("¿Duplicar como borrador?") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onDuplicateClick(budget.id)
+                        confirmDuplicate = false
+                    },
+                    modifier = Modifier.semantics { contentDescription = "Confirmar duplicado" },
+                ) {
+                    Text("Sí, duplicar")
+                }
+            },
+            dismissButton = {
+                Button(
+                    onClick = { confirmDuplicate = false },
+                    modifier = Modifier.semantics { contentDescription = "Cancelar duplicado" },
                 ) {
                     Text("No")
                 }

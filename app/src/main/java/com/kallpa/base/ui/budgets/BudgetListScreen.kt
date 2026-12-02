@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +31,7 @@ fun BudgetListScreen(
     state: BudgetState,
     onNewClick: () -> Unit,
     onOpenClick: (String) -> Unit,
+    onDuplicateClick: (String) -> Unit = {},
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -43,6 +45,7 @@ fun BudgetListScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text("Presupuestos guardados", style = MaterialTheme.typography.headlineMedium)
+        state.uiState.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
@@ -63,7 +66,7 @@ fun BudgetListScreen(
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(items = budgets, key = { it.id }) { budget ->
-                    BudgetRow(budget, state, onOpenClick)
+                    BudgetRow(budget, state, onOpenClick, onDuplicateClick)
                 }
             }
         }
@@ -77,7 +80,13 @@ fun BudgetListScreen(
 }
 
 @Composable
-private fun BudgetRow(budget: Budget, state: BudgetState, onOpenClick: (String) -> Unit) {
+private fun BudgetRow(
+    budget: Budget,
+    state: BudgetState,
+    onOpenClick: (String) -> Unit,
+    onDuplicateClick: (String) -> Unit,
+) {
+    var confirmDuplicate by rememberSaveable { mutableStateOf(false) }
     val total = CatalogPriceFormatter.format(BudgetCalculator.calculate(budget).montoFinalCents)
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -100,6 +109,37 @@ private fun BudgetRow(budget: Budget, state: BudgetState, onOpenClick: (String) 
             ) {
                 Text("Abrir")
             }
+            Button(
+                onClick = { confirmDuplicate = true },
+                modifier = Modifier.semantics { contentDescription = "Duplicar presupuesto" },
+            ) {
+                Text("Duplicar")
+            }
         }
+    }
+    if (confirmDuplicate) {
+        AlertDialog(
+            onDismissRequest = { confirmDuplicate = false },
+            title = { Text("¿Duplicar como borrador?") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onDuplicateClick(budget.id)
+                        confirmDuplicate = false
+                    },
+                    modifier = Modifier.semantics { contentDescription = "Confirmar duplicado" },
+                ) {
+                    Text("Sí, duplicar")
+                }
+            },
+            dismissButton = {
+                Button(
+                    onClick = { confirmDuplicate = false },
+                    modifier = Modifier.semantics { contentDescription = "Cancelar duplicado" },
+                ) {
+                    Text("No")
+                }
+            },
+        )
     }
 }

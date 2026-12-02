@@ -11,10 +11,12 @@ data class BudgetUiState(
     val catalogItems: List<CatalogItem> = emptyList(),
     val isLoading: Boolean = true,
     val draft: BudgetFormDraft = BudgetFormDraft(),
+    val editingBudgetId: String? = null,
     val selectedBudgetId: String? = null,
     val validation: BudgetValidationResult? = null,
     val message: String? = null,
     val pendingSendConfirmation: Boolean = false,
+    val isSaving: Boolean = false,
 ) {
     fun clientName(clienteId: String): String =
         clients.firstOrNull { it.id == clienteId }?.nombre ?: "Cliente desconocido"
