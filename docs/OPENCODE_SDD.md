@@ -141,7 +141,8 @@ Ciclo de trabajo: **`/spec.new` → `/spec.plan` → `/spec.tasks` → `/spec.im
 - **Sin PRs abiertos:** #10 a #20 están mergeados en `main` con CI verde.
 - **Specs:** 001 a 008 están `cerradas`. El destino `Clientes` está habilitado con `Buscar`; `Presupuestos` está habilitado con un hub (`Catálogo`, creación, listado, detalle, edición, duplicación y entrega); `Configuración` está habilitado con emisor, moneda, impuesto, vigencia y numeración. `Operaciones`, `Sincronizar`, `Reportes`, `Exportar` y `Acerca de` siguen deshabilitados.
 - **Nota:** CI del PR #20 en verde: run `47683768070` sobre `479450a` y run `47685476993` sobre `808c6e1` (cierre documental); la regla `git push *` sigue en `deny` y solo se habilita durante los push autorizados.
+- **Redefinición 2026-12-06:** se prioriza una nueva tanda post-MVP operativo (F-18, F-22/F-27, F-25, F-26, F-28, F-29). Decisiones clave: catálogo de primer nivel; proveedor ABM propio (N:N con catálogo); soft-delete de clientes/presupuestos con bloqueo por presupuestos/estados activos; formato AR fijo (`$1.234,56`, `+54`); costeo alineado a hoja (`definicion_columnas_presupuesto.md`).
 
 ## Siguiente paso
 
-El alcance MVP definido en el roadmap queda completo con **F-16 Configuración del negocio**. Las siguientes funcionalidades son de Fase 2 (`F-15`, `F-18`…`F-20`) o Idea (`F-12`…`F-14`, `F-17`, `F-21`, `F-22`) y requieren su propia spec antes de implementarse.
+Arrancar la **Spec 009 — shell/navegacion (F-25)** siguiendo el orden recomendado en `docs/ROADMAP.md`: 009 F-25, 010 F-18, 011 F-26, 012 F-22/F-27, 013 F-28, 014 F-29. Antes de Spec 014 confirmar modelo final de descuento por cantidad y alcance del campo `Comentario`.
