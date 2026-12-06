@@ -56,7 +56,11 @@ class CatalogMigrationTest {
     @Test
     fun migraV1AV2ConservandoClientes() = runBlocking {
         database = Room.databaseBuilder(context, KallpaDatabase::class.java, databaseName)
-            .addMigrations(KallpaDatabase.MIGRATION_1_2, KallpaDatabase.MIGRATION_2_3)
+            .addMigrations(
+                KallpaDatabase.MIGRATION_1_2,
+                KallpaDatabase.MIGRATION_2_3,
+                KallpaDatabase.MIGRATION_3_4,
+            )
             .build()
 
         assertEquals("Ana Pérez", RoomClientRepository(database.clientDao()).list().single().nombre)

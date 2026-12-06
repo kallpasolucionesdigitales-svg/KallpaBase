@@ -27,17 +27,22 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.kallpa.base.data.CatalogRepository
 import com.kallpa.base.domain.CatalogItem
-import com.kallpa.base.domain.CatalogPriceFormatter
+import com.kallpa.base.domain.MoneyFormatter
 
 @Composable
-fun CatalogScreen(repository: CatalogRepository, modifier: Modifier = Modifier) {
-    val state = rememberCatalogState(repository)
+fun CatalogScreen(
+    repository: CatalogRepository,
+    modifier: Modifier = Modifier,
+    moneyFormatter: MoneyFormatter = MoneyFormatter.Default,
+) {
+    val state = rememberCatalogState(repository, moneyFormatter)
     var query by rememberSaveable { mutableStateOf("") }
     var showInactive by rememberSaveable { mutableStateOf(false) }
 
     CatalogContent(
         uiState = state.uiState,
         visibleItems = state.visibleItems(query, showInactive),
+        moneyFormatter = moneyFormatter,
         query = query,
         showInactive = showInactive,
         onQueryChange = { query = it },
@@ -60,6 +65,7 @@ fun CatalogScreen(repository: CatalogRepository, modifier: Modifier = Modifier) 
 private fun CatalogContent(
     uiState: CatalogUiState,
     visibleItems: List<CatalogItem>,
+    moneyFormatter: MoneyFormatter,
     query: String,
     showInactive: Boolean,
     onQueryChange: (String) -> Unit,
@@ -129,6 +135,7 @@ private fun CatalogContent(
                     items(items = visibleItems, key = { it.id }) { item ->
                         CatalogRow(
                             item = item,
+                            moneyFormatter = moneyFormatter,
                             onEditClick = onEditClick,
                             onDeactivateClick = onDeactivateClick,
                             onReactivate = onReactivate,
@@ -171,6 +178,7 @@ private fun CatalogContent(
 @Composable
 private fun CatalogRow(
     item: CatalogItem,
+    moneyFormatter: MoneyFormatter,
     onEditClick: (String) -> Unit,
     onDeactivateClick: (String) -> Unit,
     onReactivate: (String) -> Unit,
@@ -181,7 +189,7 @@ private fun CatalogRow(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(text = item.descripcion, style = MaterialTheme.typography.titleMedium)
-            Text(text = CatalogPriceFormatter.format(item.precioBaseCents))
+            Text(text = moneyFormatter.format(item.precioBaseCents))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { onEditClick(item.id) }) {
                     Text("Editar")

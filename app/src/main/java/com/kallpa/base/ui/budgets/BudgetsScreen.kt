@@ -15,6 +15,8 @@ import com.kallpa.base.data.ClientRepository
 import com.kallpa.base.data.EmptyBudgetRepository
 import com.kallpa.base.data.EmptyClientRepository
 import com.kallpa.base.domain.BudgetClock
+import com.kallpa.base.domain.BusinessSettings
+import com.kallpa.base.domain.MoneyFormatter
 import com.kallpa.base.domain.SystemBudgetClock
 import com.kallpa.base.share.BudgetDocumentRenderer
 import com.kallpa.base.share.BudgetSharer
@@ -28,6 +30,8 @@ fun BudgetsScreen(
     budgetRepository: BudgetRepository = EmptyBudgetRepository,
     budgetSharer: BudgetSharer = EmptyBudgetSharer,
     clock: BudgetClock = SystemBudgetClock,
+    settings: BusinessSettings = BusinessSettings.Default,
+    moneyFormatter: MoneyFormatter = MoneyFormatter.Default,
     initialClientId: String? = null,
     onInitialClientConsumed: () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -41,6 +45,8 @@ fun BudgetsScreen(
         sharer = budgetSharer,
         renderer = renderer,
         clock = clock,
+        settings = settings,
+        moneyFormatter = moneyFormatter,
     )
     var section by rememberSaveable { mutableStateOf(BudgetSection.HUB) }
 
@@ -58,7 +64,11 @@ fun BudgetsScreen(
             onBudgetsClick = { section = BudgetSection.LIST },
             modifier = modifier,
         )
-        BudgetSection.CATALOG -> CatalogScreen(repository = catalogRepository, modifier = modifier)
+        BudgetSection.CATALOG -> CatalogScreen(
+            repository = catalogRepository,
+            modifier = modifier,
+            moneyFormatter = moneyFormatter,
+        )
         BudgetSection.LIST -> BudgetListScreen(
             state = state,
             onNewClick = {

@@ -24,7 +24,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.kallpa.base.domain.Budget
 import com.kallpa.base.domain.BudgetCalculator
-import com.kallpa.base.domain.CatalogPriceFormatter
 
 @Composable
 fun BudgetListScreen(
@@ -87,12 +86,15 @@ private fun BudgetRow(
     onDuplicateClick: (String) -> Unit,
 ) {
     var confirmDuplicate by rememberSaveable { mutableStateOf(false) }
-    val total = CatalogPriceFormatter.format(BudgetCalculator.calculate(budget).montoFinalCents)
+    val total = state.moneyFormatter.format(BudgetCalculator.calculate(budget).montoFinalCents)
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
+            if (budget.numero.isNotEmpty()) {
+                Text("Número: ${budget.numero}")
+            }
             Text(
                 state.uiState.clientName(budget.clienteId),
                 style = MaterialTheme.typography.titleMedium,

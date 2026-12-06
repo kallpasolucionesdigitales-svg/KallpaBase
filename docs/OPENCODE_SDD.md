@@ -127,14 +127,20 @@ Ciclo de trabajo: **`/spec.new` → `/spec.plan` → `/spec.tasks` → `/spec.im
 32. Cierre documental de la spec 006 sin tocar código: `spec.md` (`cerrado`, PR #17), `review.md` (CI, merge y conclusión corregidos: el commit/push/PR sí se hicieron), `docs/specs/README.md`, `docs/ROADMAP.md` (F-04, F-05, F-07, F-08 parcial, F-09, F-10 y F-24 `cerrados`; siguiente F-06) y este registro.
 33. Spec 007 (F-06): PR #19 mergeado en `main` (`fd754e8`) con CI en verde (run `46778863436`: «Build y checks estáticos» 2m32s y «Tests instrumentados (API 37)» 8m16s); cierre documental sin tocar código: `spec.md` (`cerrado`, PR #19), `review.md` (CI, merge y conclusión), `docs/specs/README.md`, `docs/ROADMAP.md` (F-06 `cerrado`, siguiente F-16) y este registro. Se publica directo en `main` con el commit de cierre, sin PR nuevo.
 
+### 2026-12-06 — Sesión 8
+
+34. Spec 008 (F-16): implementación completa (dominio, persistencia Room `version = 4` con `MIGRATION_3_4` y backfill, pantalla de configuración, numeración transaccional, moneda global y documento con emisor y número), 29/29 tareas y 20 CA verificados. Gate local en verde: 64 tests unitarios y 116 instrumentados, 0 fallos. Commit `9be3234` y PR #20.
+35. Diagnóstico del cuelgue de CI: el input `script` de `reactivecircus/android-emulator-runner` ejecuta cada línea con `sh -c`, por lo que las continuaciones `\` dejaban `adb logcat` en primer plano y Gradle nunca arrancaba. Se movió la lógica a `.github/scripts/instrumented-tests.sh` (commits `b747b70` y `479450a`) con timeout por test (3 min), tope de Gradle (30 min), logcat filtrado y artefactos. Run `47683768070` en verde: «Build y checks estáticos» 2m3s y «Tests instrumentados (API 37)» 8m2s, 116 tests / 0 fallos.
+36. Cierre documental de la spec 008 sin tocar código: `spec.md` (`cerrado`, PR #20, 20 CA marcados y referencias de tests alineadas con los métodos reales), `review.md` (verificación, diagnóstico de CI y conclusión), `docs/specs/README.md`, `docs/ROADMAP.md` (F-16 `cerrado`, `Configuración` habilitado, MVP completo) y este registro. El PR #20 queda verde y listo para merge; el merge queda pendiente de confirmación humana.
+
 ## Riesgos y pendientes
 
 - **Riesgo menor:** la allowlist `./gradlew *` es amplia; conviene estrecharla tras la primera semana de uso.
 - **Sin bloqueadores técnicos:** la toolchain, el linting y el emulador ya están validados en `docs/SETUP.md`.
-- **Sin PRs abiertos:** #10 a #19 están mergeados en `main`, con CI verde. El cierre documental de la spec 007 está pendiente de publicación.
-- **Sin specs pendientes de cierre:** 001 a 007 están `cerradas`. El destino `Clientes` está habilitado con `Buscar`; el destino `Presupuestos` está habilitado con un hub (`Catálogo`, creación, listado, detalle, edición, duplicación y entrega disponibles). `Operaciones`, `Configuración`, `Sincronizar`, `Reportes`, `Exportar` y `Acerca de` siguen deshabilitados.
-- **Nota:** CI del PR #19 en el run `46778863436`, jobs "Build y checks estáticos" y "Tests instrumentados (API 37)" en verde; la regla `git push *` sigue en `deny` y solo se habilita durante los push autorizados.
+- **PR pendiente de merge:** #10 a #19 están mergeados en `main` con CI verde; el PR #20 está abierto, verde y listo para merge.
+- **Specs:** 001 a 008 están `cerradas`. El destino `Clientes` está habilitado con `Buscar`; `Presupuestos` está habilitado con un hub (`Catálogo`, creación, listado, detalle, edición, duplicación y entrega); `Configuración` está habilitado con emisor, moneda, impuesto, vigencia y numeración. `Operaciones`, `Sincronizar`, `Reportes`, `Exportar` y `Acerca de` siguen deshabilitados.
+- **Nota:** CI del PR #20 en el run `47683768070`, jobs «Build y checks estáticos» y «Tests instrumentados (API 37)» en verde; la regla `git push *` sigue en `deny` y solo se habilita durante los push autorizados.
 
 ## Siguiente paso
 
-Continuar con **F-16 Configuración del negocio** (MVP, sin spec): moneda, impuesto global, datos del emisor, numeración y validez por defecto. La spec 007 queda cerrada y el hub de `Presupuestos` expone edición, duplicación y `Guardar como nuevo` además de creación, listado, detalle y entrega.
+El alcance MVP definido en el roadmap queda completo con **F-16 Configuración del negocio**. Las siguientes funcionalidades son de Fase 2 (`F-15`, `F-18`…`F-20`) o Idea (`F-12`…`F-14`, `F-17`, `F-21`, `F-22`) y requieren su propia spec antes de implementarse.

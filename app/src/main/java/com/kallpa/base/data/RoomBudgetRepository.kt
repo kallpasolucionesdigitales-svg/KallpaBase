@@ -25,7 +25,13 @@ class RoomBudgetRepository(private val dao: BudgetDao, private val clock: Budget
     }
 
     override suspend fun save(budget: Budget) = withContext(Dispatchers.IO) {
-        dao.saveBudget(budget.toEntity(), budget.lines.map { it.toEntity(budget.id) })
+        val entity = budget.toEntity()
+        val items = budget.lines.map { it.toEntity(budget.id) }
+        if (budget.numero.isBlank()) {
+            dao.saveNewBudget(entity, items)
+        } else {
+            dao.saveBudget(entity, items)
+        }
     }
 
     override suspend fun updateState(

@@ -14,8 +14,9 @@ import com.kallpa.base.domain.BudgetState as DomainBudgetState
 import com.kallpa.base.domain.BudgetStateMachine
 import com.kallpa.base.domain.BudgetValidationResult
 import com.kallpa.base.domain.BudgetValidator
+import com.kallpa.base.domain.BusinessSettings
 import com.kallpa.base.domain.CatalogItem
-import com.kallpa.base.domain.CatalogPriceFormatter
+import com.kallpa.base.domain.MoneyFormatter
 import com.kallpa.base.domain.canEditInPlace
 import com.kallpa.base.domain.duplicate
 import com.kallpa.base.share.BudgetAttachment
@@ -44,6 +45,8 @@ class BudgetState internal constructor(
     private val renderer: BudgetDocumentRenderer,
     private val clock: BudgetClock,
     private val scope: CoroutineScope,
+    private val settings: BusinessSettings = BusinessSettings.Default,
+    val moneyFormatter: MoneyFormatter = MoneyFormatter.Default,
     initialDraft: BudgetFormDraft = BudgetFormDraft(),
     initialEditingBudgetId: String? = null,
     initialSelectedBudgetId: String? = null,
@@ -72,7 +75,7 @@ class BudgetState internal constructor(
     }
 
     fun newForm(clienteId: String = "") {
-        setDraft(BudgetFormDraft(clienteId = clienteId))
+        setDraft(BudgetFormDraft.newFrom(settings, clienteId))
         uiState = uiState.copy(editingBudgetId = null, validation = null, message = null)
         onEditingBudgetIdChange(null)
     }
@@ -80,7 +83,7 @@ class BudgetState internal constructor(
     fun edit(id: String) {
         val budget = uiState.budgets.firstOrNull { it.id == id } ?: return
         if (!budget.canEditInPlace()) return
-        setDraft(budget.toDraft())
+        setDraft(budget.toDraft(moneyFormatter))
         uiState = uiState.copy(editingBudgetId = id, validation = null, message = null)
         onEditingBudgetIdChange(id)
     }
@@ -95,7 +98,7 @@ class BudgetState internal constructor(
                 budgetRepository.save(copy)
                 budgetRepository.list()
             }.onSuccess { budgets ->
-                setDraft(copy.toDraft())
+                setDraft(copy.toDraft(moneyFormatter))
                 uiState = uiState.copy(
                     budgets = budgets,
                     editingBudgetId = copy.id,
@@ -139,7 +142,7 @@ class BudgetState internal constructor(
 
     fun addLine(item: CatalogItem) {
         val draft = uiState.draft
-        val line = item.toDraftLine(UUID.randomUUID().toString())
+        val line = item.toDraftLine(UUID.randomUUID().toString(), moneyFormatter)
         setDraft(draft.copy(lines = draft.lines + line))
     }
 
@@ -184,7 +187,7 @@ class BudgetState internal constructor(
         val item = uiState.catalogItems.firstOrNull {
             it.id == line.catalogItemId && it.activo
         }
-        val refreshed = line.updatedFrom(item)
+        val refreshed = line.updatedFrom(item, moneyFormatter)
         if (refreshed === line) {
             uiState = uiState.copy(message = "El producto no está disponible en el catálogo activo")
             return
@@ -256,7 +259,7 @@ class BudgetState internal constructor(
                 budgetRepository.save(copy)
                 budgetRepository.list()
             }.onSuccess { budgets ->
-                setDraft(copy.toDraft())
+                setDraft(copy.toDraft(moneyFormatter))
                 uiState = uiState.copy(
                     budgets = budgets,
                     validation = null,
@@ -334,13 +337,17 @@ class BudgetState internal constructor(
 
     fun totals(budget: Budget) = BudgetCalculator.calculate(budget)
 
-    fun documentData(budget: Budget): BudgetDocumentData =
-        budgetDocumentData(budget, uiState.clientName(budget.clienteId))
+    fun documentData(budget: Budget): BudgetDocumentData = budgetDocumentData(
+        budget = budget,
+        clienteNombre = uiState.clientName(budget.clienteId),
+        settings = settings,
+        moneyFormatter = moneyFormatter,
+    )
 
     fun share(budget: Budget, channel: BudgetChannel, attachment: BudgetAttachment): Boolean {
         val client = uiState.clients.firstOrNull { it.id == budget.clienteId }
         val totals = totals(budget)
-        val totalText = CatalogPriceFormatter.format(totals.montoFinalCents)
+        val totalText = moneyFormatter.format(totals.montoFinalCents)
         val body = "Presupuesto para ${client?.nombre.orEmpty()}: $totalText. " +
             "Estado: ${budget.estado.label}"
         val path = when (attachment) {
