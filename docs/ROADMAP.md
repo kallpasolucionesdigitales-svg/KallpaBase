@@ -46,7 +46,7 @@ La persistencia sigue el enfoque **B por fases**: el MVP guarda los datos en el 
 | F-13 | Dashboard comercial | Reportes | Métricas: aprobados, facturación estimada, conversión y valorización de stock | Visión del negocio | Idea | pendiente | — |
 | F-14 | Exportar datos (CSV) | Reportes | Backup y portabilidad de clientes y presupuestos | Propiedad de los datos | Idea | pendiente | — |
 | F-15 | Multiusuario, sincronización y roles | Colaboración | Clientes compartidos por el equipo, sincronización y roles `admin` / `vendedor` / `solo lectura` | Trabajo en equipo con permisos controlados | Fase 2 | pendiente | — |
-| F-16 | Configuración del negocio | Configuración | Moneda, impuesto global configurable, datos del emisor, numeración y validez por defecto | Presupuestos correctos sin rehacerlos cada vez | MVP | pendiente | — |
+| F-16 | Configuración del negocio | Configuración | Moneda, impuesto global configurable, datos del emisor, numeración y validez por defecto | Presupuestos correctos sin rehacerlos cada vez | MVP | cerrado | `docs/specs/008-configuracion-negocio/spec.md` |
 | F-17 | Múltiples impuestos por línea | Configuración | Tasas distintas por ítem | Casos fiscales complejos | Idea | pendiente | — |
 | F-18 | Gestión de proveedores | Operaciones | Alta y edición, contacto, productos suministrados y condiciones de compra | Reposición y trazabilidad | Fase 2 | pendiente | — |
 | F-19 | Control de stock | Operaciones | Existencias, entradas y salidas, stock mínimo y alertas | Saber qué se puede presupuestar | Fase 2 | pendiente | — |
@@ -78,13 +78,13 @@ La pantalla principal es un `Scaffold` de Material 3 con una `NavigationBar` inf
 | Clientes | Cartera | habilitado (specs 002 y 004 cerradas) | F-01, F-02, F-22 |
 | Presupuestos | Presupuestos | habilitado (hub: `Catálogo` y `Presupuestos` disponibles, sin `Próximamente`) | F-03…F-05, F-07…F-10, F-17, F-24 |
 | Operaciones | Operaciones | deshabilitado (`Fase 2`) | F-18…F-21 |
-| Configuración | Configuración | deshabilitado (`Próximamente`) | F-16, F-17 |
+| Configuración | Configuración | habilitado (spec 008 cerrada, sin `Próximamente`) | F-16, F-17 |
 
 El `TopAppBar` muestra las acciones `Buscar` y `Sincronizar`, además de un overflow con `Reportes`, `Exportar` y `Acerca de`. `Buscar` está habilitado en el destino `Clientes` (spec 004, F-02); `Sincronizar` y el overflow permanecen deshabilitados hasta que exista la funcionalidad correspondiente.
 
 **Regla de habilitación:** un destino o acción se habilita únicamente cuando su pantalla está implementada y su spec tiene estado `verificado`. Al habilitarse, se actualizan esta tabla y el estado de la fila correspondiente del inventario.
 
-**Decisiones derivadas:** el destino inicial es `Clientes`; el botón `Nuevo cliente` permanece dentro de `ClientsScreen` (no se mueve a un FAB global); no se añade `Navigation Compose` hasta que haya deep links o un back stack de varios niveles. El destino `Presupuestos` se habilitó con un hub al verificarse la spec 005 (F-03, catálogo); con la spec 006 se habilitan la creación, el listado, el detalle y la entrega dentro de ese hub, y la ficha de cliente añade `Nuevo presupuesto` sin cambiar su firma pública. `Operaciones` y `Configuración` siguen deshabilitados. El detalle verificable está en la spec [`003-menu-principal`](specs/003-menu-principal/spec.md).
+**Decisiones derivadas:** el destino inicial es `Clientes`; el botón `Nuevo cliente` permanece dentro de `ClientsScreen` (no se mueve a un FAB global); no se añade `Navigation Compose` hasta que haya deep links o un back stack de varios niveles. El destino `Presupuestos` se habilitó con un hub al verificarse la spec 005 (F-03, catálogo); con la spec 006 se habilitan la creación, el listado, el detalle y la entrega dentro de ese hub, y la ficha de cliente añade `Nuevo presupuesto` sin cambiar su firma pública. `Operaciones` sigue deshabilitado y `Configuración` se habilitó al verificarse la spec 008 (F-16). El detalle verificable está en la spec [`003-menu-principal`](specs/003-menu-principal/spec.md).
 
 ## Dependencias entre funcionalidades
 
@@ -100,7 +100,7 @@ Se resuelven al escribir la spec correspondiente; no bloquean el inventario.
 
 - Proveedor de backend para F-15: Firestore, Supabase o API propia.
 - Diseño concreto de roles y permisos por módulo en F-15.
-- Formato de numeración de presupuestos en F-16.
+- Formato de numeración de presupuestos en F-16: resuelto como `<prefijo>-<secuencia>` continuo de al menos cuatro dígitos, sin reinicio anual (spec 008).
 - ¿El catálogo (F-03) se deriva del stock (F-19) o se mantiene independiente?
 - Política de resolución de conflictos al sincronizar cambios concurrentes en F-15.
 
@@ -111,4 +111,4 @@ Se resuelven al escribir la spec correspondiente; no bloquean el inventario.
 3. Actualizar en esta tabla la columna `Spec` con la ruta creada y el `Estado` con la fase del ciclo SDD.
 4. Continuar con `/spec.plan` → `/spec.tasks` → `/spec.implement` → `/spec.verify` + `/spec.review` → PR.
 
-Primera funcionalidad ejecutada: **F-01 Gestión de clientes** → `docs/specs/002-gestion-clientes/spec.md` (cerrada), con F-11 (persistencia local) como requisito no funcional y también verificada. **F-23 Navegación principal** → `docs/specs/003-menu-principal/spec.md` (cerrada, PR #13). **F-02 Listado y búsqueda de clientes** → `docs/specs/004-listado-busqueda-clientes/spec.md` (cerrada, PR #15). **F-03 Catálogo de productos/servicios** → `docs/specs/005-catalogo-productos-servicios/spec.md` (cerrada, PR #16). **F-04/F-05/F-07/F-08 (parcial)/F-09/F-10/F-24** → `docs/specs/006-crear-presupuesto/spec.md` (cerrada, PR #17). **F-06 Editar y duplicar presupuestos** → `docs/specs/007-editar-duplicar-presupuestos/spec.md` (cerrada, PR #19). Siguiente funcionalidad: **F-16 Configuración del negocio** (MVP, sin spec).
+Primera funcionalidad ejecutada: **F-01 Gestión de clientes** → `docs/specs/002-gestion-clientes/spec.md` (cerrada), con F-11 (persistencia local) como requisito no funcional y también verificada. **F-23 Navegación principal** → `docs/specs/003-menu-principal/spec.md` (cerrada, PR #13). **F-02 Listado y búsqueda de clientes** → `docs/specs/004-listado-busqueda-clientes/spec.md` (cerrada, PR #15). **F-03 Catálogo de productos/servicios** → `docs/specs/005-catalogo-productos-servicios/spec.md` (cerrada, PR #16). **F-04/F-05/F-07/F-08 (parcial)/F-09/F-10/F-24** → `docs/specs/006-crear-presupuesto/spec.md` (cerrada, PR #17). **F-06 Editar y duplicar presupuestos** → `docs/specs/007-editar-duplicar-presupuestos/spec.md` (cerrada, PR #19). **F-16 Configuración del negocio** → `docs/specs/008-configuracion-negocio/spec.md` (cerrada, PR #20). Con F-16 se completa el alcance MVP definido; las siguientes funcionalidades son de Fase 2 (`F-15`, `F-18`…`F-20`) o Idea y requieren su propia spec.

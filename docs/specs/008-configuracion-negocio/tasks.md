@@ -1,6 +1,6 @@
 # Tareas — 008 Configuración del negocio
 
-Checklist ordenado según `plan.md`. Cada tarea se marca solo cuando su verificación está en verde. Todas las tareas han sido verificadas localmente; no se ha hecho push.
+Checklist ordenado según `plan.md`. Cada tarea se marca solo cuando su verificación está en verde. Todas las tareas han sido verificadas localmente y en CI (PR #20, run `47683768070`); el merge queda pendiente de confirmación humana.
 
 ## Dominio
 
@@ -51,3 +51,5 @@ Checklist ordenado según `plan.md`. Cada tarea se marca solo cuando su verifica
 - [x] T27 — Ejecutar la suite instrumentada completa en el AVD `KallpaBase_API37` (Pixel 9 x86_64 / Google APIs). Verificar: `./gradlew --no-daemon connectedAndroidTest`.
 - [x] T28 — Ejecutar la puerta de calidad local completa. Verificar: `./gradlew --no-daemon ktlintCheck detekt lint test assembleDebug` termina en `BUILD SUCCESSFUL`. Cubre CA-20.
 - [x] T29 — Registrar en `docs/specs/008-configuracion-negocio/review.md` las salidas de T26, T27 y T28 y el estado de los criterios de aceptación durante `/spec.verify` + `/spec.review`. Verificar: los tres comandos anteriores en verde y los 20 CA revisados contra sus tests. Cubre CA-20.
+
+Estado: `cerrado`. Evidencia de verificación en [`review.md`](review.md); CI del PR [#20](https://github.com/kallpasolucionesdigitales-svg/KallpaBase/pull/20) en verde (run `47683768070`: 116 tests, 0 fallos).

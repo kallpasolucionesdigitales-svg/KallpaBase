@@ -1,6 +1,6 @@
 # Plan técnico — 008 Configuración del negocio
 
-- Estado: verificado
+- Estado: cerrado
 - Rama: `feature/008-configuracion-negocio`
 - Fecha: 2026-12-01
 - Spec: [`spec.md`](spec.md)
