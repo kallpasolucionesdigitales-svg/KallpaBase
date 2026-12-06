@@ -107,24 +107,7 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 1200
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: |
-            set +e
-            adb logcat -c
-            adb logcat -v threadtime \
-              "TestRunner:V" "ActivityManager:I" "ActivityTaskManager:I" "AndroidRuntime:V" "*:W" \
-              > "$GITHUB_WORKSPACE/logcat-instrumented.txt" &
-            LOGCAT_PID=$!
-            timeout --signal=INT --kill-after=60s 2400 \
-              ./gradlew --no-daemon connectedAndroidTest \
-              -Pandroid.testInstrumentationRunnerArguments.timeout_msec=180000
-            STATUS=$?
-            kill "$LOGCAT_PID" 2>/dev/null || true
-            wait "$LOGCAT_PID" 2>/dev/null || true
-            if [ "$STATUS" -ne 0 ]; then
-              timeout 60 adb shell ps -A > "$GITHUB_WORKSPACE/device-ps.txt" 2>&1 || true
-              timeout 60 adb shell dumpsys activity activities > "$GITHUB_WORKSPACE/device-activities.txt" 2>&1 || true
-            fi
-            exit "$STATUS"
+          script: bash .github/scripts/instrumented-tests.sh
 
       - name: Subir resultados instrumentados
         if: always()
