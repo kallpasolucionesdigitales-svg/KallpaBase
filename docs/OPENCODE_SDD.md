@@ -131,15 +131,16 @@ Ciclo de trabajo: **`/spec.new` → `/spec.plan` → `/spec.tasks` → `/spec.im
 
 34. Spec 008 (F-16): implementación completa (dominio, persistencia Room `version = 4` con `MIGRATION_3_4` y backfill, pantalla de configuración, numeración transaccional, moneda global y documento con emisor y número), 29/29 tareas y 20 CA verificados. Gate local en verde: 64 tests unitarios y 116 instrumentados, 0 fallos. Commit `9be3234` y PR #20.
 35. Diagnóstico del cuelgue de CI: el input `script` de `reactivecircus/android-emulator-runner` ejecuta cada línea con `sh -c`, por lo que las continuaciones `\` dejaban `adb logcat` en primer plano y Gradle nunca arrancaba. Se movió la lógica a `.github/scripts/instrumented-tests.sh` (commits `b747b70` y `479450a`) con timeout por test (3 min), tope de Gradle (30 min), logcat filtrado y artefactos. Run `47683768070` en verde: «Build y checks estáticos» 2m3s y «Tests instrumentados (API 37)» 8m2s, 116 tests / 0 fallos.
-36. Cierre documental de la spec 008 sin tocar código: `spec.md` (`cerrado`, PR #20, 20 CA marcados y referencias de tests alineadas con los métodos reales), `review.md` (verificación, diagnóstico de CI y conclusión), `docs/specs/README.md`, `docs/ROADMAP.md` (F-16 `cerrado`, `Configuración` habilitado, MVP completo) y este registro. El PR #20 queda verde y listo para merge; el merge queda pendiente de confirmación humana.
+36. Cierre documental de la spec 008 sin tocar código: `spec.md` (`cerrado`, PR #20, 20 CA marcados y referencias de tests alineadas con los métodos reales), `review.md` (verificación, diagnóstico de CI y conclusión), `docs/specs/README.md`, `docs/ROADMAP.md` (F-16 `cerrado`, `Configuración` habilitado, MVP completo) y este registro. El PR #20 quedó verde y listo para merge.
+37. Merge del PR #20 en `main` (`7a08197`) desde GitHub y sincronización local con `git pull --ff-only`; `main` queda limpio. CI final del head `808c6e1`: run `47685476993`, «Build y checks estáticos» 2m5s y «Tests instrumentados (API 37)» 8m25s, ambos en verde.
 
 ## Riesgos y pendientes
 
 - **Riesgo menor:** la allowlist `./gradlew *` es amplia; conviene estrecharla tras la primera semana de uso.
 - **Sin bloqueadores técnicos:** la toolchain, el linting y el emulador ya están validados en `docs/SETUP.md`.
-- **PR pendiente de merge:** #10 a #19 están mergeados en `main` con CI verde; el PR #20 está abierto, verde y listo para merge.
+- **Sin PRs abiertos:** #10 a #20 están mergeados en `main` con CI verde.
 - **Specs:** 001 a 008 están `cerradas`. El destino `Clientes` está habilitado con `Buscar`; `Presupuestos` está habilitado con un hub (`Catálogo`, creación, listado, detalle, edición, duplicación y entrega); `Configuración` está habilitado con emisor, moneda, impuesto, vigencia y numeración. `Operaciones`, `Sincronizar`, `Reportes`, `Exportar` y `Acerca de` siguen deshabilitados.
-- **Nota:** CI del PR #20 en el run `47683768070`, jobs «Build y checks estáticos» y «Tests instrumentados (API 37)» en verde; la regla `git push *` sigue en `deny` y solo se habilita durante los push autorizados.
+- **Nota:** CI del PR #20 en verde: run `47683768070` sobre `479450a` y run `47685476993` sobre `808c6e1` (cierre documental); la regla `git push *` sigue en `deny` y solo se habilita durante los push autorizados.
 
 ## Siguiente paso
 
