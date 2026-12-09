@@ -6,15 +6,14 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTouchInput
 import com.kallpa.base.testing.FakeCatalogRepository
 import com.kallpa.base.testing.FakeClientRepository
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
@@ -23,14 +22,20 @@ class MainMenuTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun menuInicial_muestraCuatroDestinos() {
-        val repository = FakeClientRepository()
-
+    fun arranque_muestraShellConClientes() {
         composeTestRule.setContent {
             MaterialTheme {
-                MainScreen(repository = repository, catalogRepository = FakeCatalogRepository())
+                MainScreen(
+                    repository = FakeClientRepository(),
+                    catalogRepository = FakeCatalogRepository(),
+                    startOnHome = true,
+                )
             }
         }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithContentDescription("Kallpa").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Comenzar").assertIsEnabled().performClick()
         composeTestRule.waitForIdle()
 
         MainDestination.entries.forEach { destination ->
@@ -45,159 +50,79 @@ class MainMenuTest {
     }
 
     @Test
-    fun destinoDeshabilitado_noNavega() {
-        val repository = FakeClientRepository()
+    fun menuInicial_cuatroDestinosSinOperaciones() {
+        setShell()
 
-        composeTestRule.setContent {
-            MaterialTheme {
-                MainScreen(repository = repository, catalogRepository = FakeCatalogRepository())
-            }
-        }
-        composeTestRule.waitForIdle()
-
-        MainDestination.entries.filter {
-            it != MainDestination.BUDGETS && !it.enabled
-        }.forEach { destination ->
-            composeTestRule
-                .onNodeWithContentDescription(destination.contentDescription)
-                .performTouchInput { click() }
-            composeTestRule
-                .onNodeWithContentDescription(MainDestination.CLIENTS.contentDescription)
-                .assertIsSelected()
-            composeTestRule.onNodeWithText("Sin clientes").assertIsDisplayed()
-        }
-    }
-
-    @Test
-    fun destinosFuturos_visiblesYDeshabilitados() {
-        val repository = FakeClientRepository()
-
-        composeTestRule.setContent {
-            MaterialTheme {
-                MainScreen(repository = repository, catalogRepository = FakeCatalogRepository())
-            }
-        }
-        composeTestRule.waitForIdle()
-
-        MainDestination.entries.filter {
-            it != MainDestination.BUDGETS && !it.enabled
-        }.forEach { destination ->
+        assertEquals(
+            listOf("Clientes", "Catálogo", "Presupuestos", "Configuración"),
+            MainDestination.entries.map { it.title },
+        )
+        MainDestination.entries.forEach { destination ->
             composeTestRule
                 .onNodeWithContentDescription(destination.contentDescription)
                 .assertIsDisplayed()
-                .assertIsNotEnabled()
+                .assertIsEnabled()
         }
-        composeTestRule.onAllNodesWithText("Próximamente").assertCountEquals(0)
-        composeTestRule.onNodeWithText("Fase 2").assertIsDisplayed()
+        composeTestRule
+            .onNodeWithContentDescription(MainDestination.CLIENTS.contentDescription)
+            .assertIsSelected()
+        composeTestRule.onAllNodesWithText("Operaciones").assertCountEquals(0)
+        composeTestRule.onAllNodesWithText("Fase 2").assertCountEquals(0)
     }
 
     @Test
-    fun destinoPresupuestos_habilitadoConHub() {
-        val repository = FakeClientRepository()
+    fun catalogoAbreDirecto() {
+        setShell()
 
-        composeTestRule.setContent {
-            MaterialTheme {
-                MainScreen(repository = repository, catalogRepository = FakeCatalogRepository())
-            }
-        }
+        composeTestRule
+            .onNodeWithContentDescription(MainDestination.CATALOG.contentDescription)
+            .performClick()
         composeTestRule.waitForIdle()
 
         composeTestRule
+            .onNodeWithContentDescription(MainDestination.CATALOG.contentDescription)
+            .assertIsSelected()
+        composeTestRule.onNodeWithContentDescription("Título, Catálogo").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Buscar ítem").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Nuevo ítem").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("Volver al hub").assertCountEquals(0)
+    }
+
+    @Test
+    fun presupuestosAbreListado() {
+        setShell()
+
+        composeTestRule
             .onNodeWithContentDescription(MainDestination.BUDGETS.contentDescription)
-            .assertIsDisplayed()
-            .assertIsEnabled()
             .performClick()
-        composeTestRule
-            .onNodeWithContentDescription("Catálogo, disponible")
-            .assertIsDisplayed()
-            .assertIsEnabled()
-        composeTestRule
-            .onNodeWithContentDescription("Abrir presupuestos")
-            .assertIsDisplayed()
-            .assertIsEnabled()
-        composeTestRule
-            .onNodeWithContentDescription("Abrir presupuestos")
-            .performClick()
-        composeTestRule
-            .onNodeWithText("Presupuestos guardados")
-            .assertIsDisplayed()
+        composeTestRule.waitForIdle()
+
         composeTestRule
             .onNodeWithContentDescription(MainDestination.BUDGETS.contentDescription)
             .assertIsSelected()
-        composeTestRule
-            .onNodeWithContentDescription(MainDestination.OPERATIONS.contentDescription)
-            .assertIsNotEnabled()
-        composeTestRule
-            .onNodeWithContentDescription(MainDestination.SETTINGS.contentDescription)
-            .assertIsEnabled()
-    }
-
-    @Test
-    fun destinoPresupuestos_conCreacionHabilitada() {
-        composeTestRule.setContent {
-            MaterialTheme {
-                MainScreen(
-                    repository = FakeClientRepository(),
-                    catalogRepository = FakeCatalogRepository(),
-                )
-            }
-        }
-        composeTestRule.waitForIdle()
-
-        composeTestRule
-            .onNodeWithContentDescription(MainDestination.BUDGETS.contentDescription)
-            .performClick()
-        composeTestRule
-            .onNodeWithContentDescription("Abrir presupuestos")
-            .performClick()
+        composeTestRule.onNodeWithText("Presupuestos guardados").assertIsDisplayed()
         composeTestRule
             .onNodeWithContentDescription("Nuevo presupuesto")
-            .performClick()
-
-        composeTestRule.onNodeWithText("Catálogo activo").assertIsDisplayed()
-        composeTestRule.onAllNodesWithText("Próximamente").assertCountEquals(0)
-    }
-
-    @Test
-    fun destinoConfiguracion_abreFormulario() {
-        composeTestRule.setContent {
-            MaterialTheme {
-                MainScreen(
-                    repository = FakeClientRepository(),
-                    catalogRepository = FakeCatalogRepository(),
-                )
-            }
-        }
-        composeTestRule.waitForIdle()
-
-        composeTestRule
-            .onNodeWithContentDescription(MainDestination.SETTINGS.contentDescription)
-            .assertIsEnabled()
-            .performClick()
-        composeTestRule.waitForIdle()
-
-        composeTestRule
-            .onNodeWithContentDescription(MainDestination.SETTINGS.contentDescription)
-            .assertIsSelected()
-        composeTestRule.onNodeWithContentDescription("Título, Configuración").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Datos del negocio").assertIsDisplayed()
-        composeTestRule
-            .onNodeWithContentDescription("Nombre o razón social")
             .assertIsDisplayed()
+            .assertIsEnabled()
+        composeTestRule.onAllNodesWithText("Volver al hub").assertCountEquals(0)
+        composeTestRule.onNodeWithContentDescription("Abrir presupuestos").assertDoesNotExist()
     }
 
     @Test
-    fun barraSuperior_estadoInicial() {
-        val repository = FakeClientRepository()
+    fun recorridoDestinosYTitulos() {
+        setShell()
 
-        composeTestRule.setContent {
-            MaterialTheme {
-                MainScreen(repository = repository, catalogRepository = FakeCatalogRepository())
-            }
-        }
-        composeTestRule.waitForIdle()
+        navigateAndAssert(MainDestination.CATALOG, "Catálogo")
+        navigateAndAssert(MainDestination.BUDGETS, "Presupuestos")
+        navigateAndAssert(MainDestination.SETTINGS, "Configuración")
+        navigateAndAssert(MainDestination.CLIENTS, "Clientes")
+    }
 
-        composeTestRule.onNodeWithContentDescription("Título, Clientes").assertIsDisplayed()
+    @Test
+    fun barraSuperior_porDestino() {
+        setShell()
+
         composeTestRule
             .onNodeWithContentDescription("Buscar clientes")
             .assertIsDisplayed()
@@ -207,6 +132,41 @@ class MainMenuTest {
             .assertIsDisplayed()
             .assertIsNotEnabled()
 
+        listOf(MainDestination.CATALOG, MainDestination.BUDGETS, MainDestination.SETTINGS)
+            .forEach { destination ->
+                composeTestRule
+                    .onNodeWithContentDescription(destination.contentDescription)
+                    .performClick()
+                composeTestRule
+                    .onNodeWithContentDescription("Buscar, no disponible")
+                    .assertIsDisplayed()
+                    .assertIsNotEnabled()
+            }
+
+        composeTestRule
+            .onNodeWithContentDescription(MainDestination.CLIENTS.contentDescription)
+            .performClick()
+        composeTestRule
+            .onNodeWithContentDescription("Buscar clientes")
+            .assertIsDisplayed()
+            .assertIsEnabled()
+    }
+
+    @Test
+    fun semanticaAccesible() {
+        setShell()
+
+        MainDestination.entries.forEach { destination ->
+            composeTestRule
+                .onNodeWithContentDescription(destination.contentDescription)
+                .assertIsDisplayed()
+        }
+        composeTestRule
+            .onNodeWithContentDescription(MainDestination.CLIENTS.contentDescription)
+            .assertIsSelected()
+        composeTestRule
+            .onNodeWithContentDescription("Sincronizar, no disponible")
+            .assertIsNotEnabled()
         composeTestRule.onNodeWithContentDescription("Más opciones").performClick()
         listOf("Reportes", "Exportar", "Acerca de").forEach { label ->
             composeTestRule
@@ -216,34 +176,26 @@ class MainMenuTest {
         }
     }
 
-    @Test
-    fun barraSuperior_porDestino() {
-        val repository = FakeClientRepository()
-
+    private fun setShell() {
         composeTestRule.setContent {
             MaterialTheme {
-                MainScreen(repository = repository, catalogRepository = FakeCatalogRepository())
+                MainScreen(
+                    repository = FakeClientRepository(),
+                    catalogRepository = FakeCatalogRepository(),
+                )
             }
         }
         composeTestRule.waitForIdle()
+    }
 
+    private fun navigateAndAssert(destination: MainDestination, title: String) {
         composeTestRule
-            .onNodeWithContentDescription("Buscar clientes")
-            .assertIsDisplayed()
-            .assertIsEnabled()
-        composeTestRule
-            .onNodeWithContentDescription(MainDestination.BUDGETS.contentDescription)
+            .onNodeWithContentDescription(destination.contentDescription)
             .performClick()
+        composeTestRule.waitForIdle()
         composeTestRule
-            .onNodeWithContentDescription("Buscar, no disponible")
-            .assertIsDisplayed()
-            .assertIsNotEnabled()
-        composeTestRule
-            .onNodeWithContentDescription(MainDestination.CLIENTS.contentDescription)
-            .performClick()
-        composeTestRule
-            .onNodeWithContentDescription("Buscar clientes")
-            .assertIsDisplayed()
-            .assertIsEnabled()
+            .onNodeWithContentDescription(destination.contentDescription)
+            .assertIsSelected()
+        composeTestRule.onNodeWithContentDescription("Título, $title").assertIsDisplayed()
     }
 }
