@@ -55,7 +55,7 @@ La persistencia sigue el enfoque **B por fases**: el MVP guarda los datos en el 
 | F-22 | Desactivación de clientes | Cartera | Sustituir la baja por estado `activo/inactivo` (soft-delete), conservando historial; bloquear desactivación si hay presupuestos activos (`ENVIADO/APROBADO/ENTREGADO`) | No perder presupuestos ni datos al dejar de trabajar con un cliente | MVP | pendiente | — |
 | F-23 | Navegación principal | Transversal | Barra inferior con cuatro destinos y barra superior con título y acciones | Acceder a los módulos sin callejones sin salida | MVP | cerrado | `docs/specs/003-menu-principal/spec.md` |
 | F-24 | Captura/imagen del presupuesto | Presupuestos | Imagen del documento generada por la app, compartible como archivo | Entrega rápida sin depender de permisos de captura del sistema | MVP | cerrado | `docs/specs/006-crear-presupuesto/spec.md` |
-| F-25 | Shell/navegación principal v2 | Transversal | Home con logo Kallpa al abrir; bottom bar de primer nivel `Clientes \| Catálogo \| Presupuestos \| Configuración`; `Catálogo` sale del hub de Presupuestos; volver atrás consistente; "Salir" diferido | Acceso claro a módulos y mejor UX base | MVP | pendiente | — |
+| F-25 | Shell/navegación principal v2 | Transversal | Home con logo Kallpa al abrir; bottom bar de primer nivel `Clientes \| Catálogo \| Presupuestos \| Configuración`; `Catálogo` sale del hub de Presupuestos; volver atrás consistente; "Salir" diferido | Acceso claro a módulos y mejor UX base | MVP | verificado | `docs/specs/009-shell-navegacion/spec.md` |
 | F-26 | Formatos AR y UX de campos | Transversal | Moneda `$1.234,56` (miles `.`, decimal `,`); teléfono AR `+54 387 5049165` con normalización; teclados por tipo de dato (texto/email/teléfono/numérico/decimal) | Entrada de datos consistente y menor error | MVP | pendiente | — |
 | F-27 | Desactivación de clientes (regla de bloqueo) | Cartera | Soft-delete de cliente con toggle "Mostrar inactivos" y marca visual; bloquea desactivación si existen presupuestos `ENVIADO/APROBADO/ENTREGADO` | Integridad comercial e historial | MVP | pendiente | — |
 | F-28 | Archivar presupuestos + estado resaltado | Presupuestos | Soft-delete/archivo de presupuesto (sin borrado físico), toggle "Mostrar inactivos"; bloqueo al archivar si estado `ENVIADO/APROBADO/ENTREGADO`; estado visible como chip/color accesible | Control del ciclo de vida y lectura rápida | MVP | pendiente | — |
@@ -79,29 +79,24 @@ La persistencia sigue el enfoque **B por fases**: el MVP guarda los datos en el 
 
 ## Navegación principal
 
-> **Estado actual (implementado, specs 003-008):** bottom bar con `Clientes | Presupuestos | Operaciones (Fase 2) | Configuración`; `Catálogo` vive dentro del hub de Presupuestos. **Evolución definida (F-25, pendiente de spec):** home con logo Kallpa y bottom bar de primer nivel `Clientes | Catálogo | Presupuestos | Configuración`.
+> **Estado actual (spec 009, F-25 verificado):** al abrir la app se muestra un `Home` con el logo Kallpa y la acción `Comenzar`; la bottom bar de primer nivel es `Clientes | Catálogo | Presupuestos | Configuración`, sin `Operaciones`. `Catálogo` es destino de primer nivel y `Presupuestos` abre su listado directo (sin hub).
 
-La pantalla principal es un `Scaffold` de Material 3 con una `NavigationBar` inferior de cuatro destinos y un `TopAppBar` con el título del destino activo.
+La pantalla principal es un `Scaffold` de Material 3 con una `NavigationBar` inferior de cuatro destinos y un `TopAppBar` con el título del destino activo. `Home` no es un destino de la barra.
 
-| Destino (actual) | Módulo | Estado | Funcionalidades asociadas |
+| Destino | Módulo | Estado | Funcionalidades asociadas |
 | --- | --- | --- | --- |
 | Clientes | Cartera | habilitado (specs 002 y 004 cerradas) | F-01, F-02, F-22/F-27 |
-| Presupuestos | Presupuestos | habilitado (hub: `Catálogo` y `Presupuestos` disponibles) | F-03…F-07, F-08 parcial, F-09, F-10, F-24, F-28, F-29 |
-| Operaciones | Operaciones | deshabilitado (`Fase 2`) | F-18 (parcialmente adelantado como ABM proveedor), F-19…F-21 |
+| Catálogo | Presupuestos/Catálogo | habilitado (spec 005 cerrada; primer nivel desde F-25) | F-03 |
+| Presupuestos | Presupuestos | habilitado (specs 006 y 007 cerradas; listado directo desde F-25) | F-04…F-10, F-24, F-28, F-29 |
 | Configuración | Configuración | habilitado (spec 008 cerrada) | F-16, F-17 |
 
-| Destino (objetivo F-25) | Módulo | Estado | Nota |
-| --- | --- | --- | --- |
-| Clientes | Cartera | habilitado | Sin cambio de alcance |
-| Catálogo | Presupuestos/Catálogo | pendiente (F-25) | Pasa a primer nivel; sale del hub de Presupuestos |
-| Presupuestos | Presupuestos | habilitado | Abre listado directo (sin hub intermedio) |
-| Configuración | Configuración | habilitado | Sin cambio de alcance |
+`Operaciones` (F-18…F-21) queda fuera de la barra mientras siga en Fase 2.
 
 El `TopAppBar` muestra las acciones `Buscar` y `Sincronizar`, además de un overflow con `Reportes`, `Exportar` y `Acerca de`. `Buscar` está habilitado en el destino `Clientes` (spec 004, F-02); `Sincronizar` y el overflow permanecen deshabilitados hasta que exista la funcionalidad correspondiente.
 
 **Regla de habilitación:** un destino o acción se habilita únicamente cuando su pantalla está implementada y su spec tiene estado `verificado`. Al habilitarse, se actualizan esta tabla y el estado de la fila correspondiente del inventario.
 
-**Decisiones derivadas:** el destino inicial es `Clientes` (hoy) y evolucionará a home con logo Kallpa (F-25). El botón `Nuevo cliente` permanece dentro de `ClientsScreen` (no se mueve a un FAB global); no se añade `Navigation Compose` hasta que haya deep links o un back stack de varios niveles. Con F-25 se elimina el hub intermedio de Presupuestos y se retira “Volver al HUB”. El botón “Salir/Cerrar” queda diferido. El detalle verificable del estado actual está en la spec [`003-menu-principal`](specs/003-menu-principal/spec.md).
+**Decisiones derivadas:** el destino inicial es `Clientes`, al que se entra tras pulsar `Comenzar` en el `Home` con logo Kallpa (F-25, spec 009). El botón `Nuevo cliente` permanece dentro de `ClientsScreen` (no se mueve a un FAB global); no se añade `Navigation Compose` hasta que haya deep links o un back stack de varios niveles (el «atrás» anidado se resuelve con `BackHandler`). Con F-25 se elimina el hub intermedio de Presupuestos y se retira “Volver al HUB”. El botón “Salir/Cerrar” queda diferido. El detalle verificable del estado actual está en las specs [`003-menu-principal`](specs/003-menu-principal/spec.md) y [`009-shell-navegacion`](specs/009-shell-navegacion/spec.md).
 
 ## Dependencias entre funcionalidades
 

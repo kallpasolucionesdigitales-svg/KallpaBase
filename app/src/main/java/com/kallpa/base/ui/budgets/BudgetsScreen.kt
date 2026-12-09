@@ -1,5 +1,6 @@
 package com.kallpa.base.ui.budgets
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,7 +22,6 @@ import com.kallpa.base.domain.SystemBudgetClock
 import com.kallpa.base.share.BudgetDocumentRenderer
 import com.kallpa.base.share.BudgetSharer
 import com.kallpa.base.share.EmptyBudgetSharer
-import com.kallpa.base.ui.catalog.CatalogScreen
 
 @Composable
 fun BudgetsScreen(
@@ -48,7 +48,7 @@ fun BudgetsScreen(
         settings = settings,
         moneyFormatter = moneyFormatter,
     )
-    var section by rememberSaveable { mutableStateOf(BudgetSection.HUB) }
+    var section by rememberSaveable { mutableStateOf(BudgetSection.LIST) }
 
     LaunchedEffect(initialClientId) {
         if (initialClientId != null) {
@@ -58,17 +58,11 @@ fun BudgetsScreen(
         }
     }
 
+    BackHandler(enabled = section != BudgetSection.LIST) {
+        section = BudgetSection.LIST
+    }
+
     when (section) {
-        BudgetSection.HUB -> BudgetsHubScreen(
-            onCatalogClick = { section = BudgetSection.CATALOG },
-            onBudgetsClick = { section = BudgetSection.LIST },
-            modifier = modifier,
-        )
-        BudgetSection.CATALOG -> CatalogScreen(
-            repository = catalogRepository,
-            modifier = modifier,
-            moneyFormatter = moneyFormatter,
-        )
         BudgetSection.LIST -> BudgetListScreen(
             state = state,
             onNewClick = {
@@ -82,13 +76,12 @@ fun BudgetsScreen(
             onDuplicateClick = { id ->
                 state.duplicate(id) { section = BudgetSection.FORM }
             },
-            onBackClick = { section = BudgetSection.HUB },
             modifier = modifier,
         )
         BudgetSection.FORM -> BudgetFormScreen(
             state = state,
             onSaved = { section = BudgetSection.LIST },
-            onCancel = { section = BudgetSection.HUB },
+            onCancel = { section = BudgetSection.LIST },
             modifier = modifier,
         )
         BudgetSection.DETAIL -> BudgetDetailScreen(

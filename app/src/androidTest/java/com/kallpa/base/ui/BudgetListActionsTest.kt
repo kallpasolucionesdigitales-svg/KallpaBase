@@ -55,7 +55,6 @@ class BudgetListActionsTest {
                     onNewClick = {},
                     onOpenClick = {},
                     onDuplicateClick = duplicated::add,
-                    onBackClick = {},
                 )
             }
         }

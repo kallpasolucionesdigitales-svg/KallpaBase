@@ -33,8 +33,8 @@ class BudgetFormRotationTest {
     fun estadoSobreviveRotacion() {
         composeTestRule.waitForIdle()
 
+        composeTestRule.onNodeWithContentDescription("Comenzar").performClick()
         composeTestRule.onNodeWithContentDescription("Presupuestos, disponible").performClick()
-        composeTestRule.onNodeWithContentDescription("Abrir presupuestos").performClick()
         composeTestRule.onNodeWithContentDescription("Nuevo presupuesto").performClick()
         composeTestRule.onNodeWithContentDescription("Seleccionar cliente").performClick()
         composeTestRule.onNodeWithContentDescription("Seleccionar cliente: Ana").performClick()
