@@ -35,6 +35,7 @@ import com.kallpa.base.domain.SystemBudgetClock
 import com.kallpa.base.share.BudgetSharer
 import com.kallpa.base.share.EmptyBudgetSharer
 import com.kallpa.base.ui.budgets.BudgetsScreen
+import com.kallpa.base.ui.catalog.CatalogScreen
 import com.kallpa.base.ui.clients.ClientsScreen
 import com.kallpa.base.ui.settings.SettingsScreen
 
@@ -57,17 +58,17 @@ enum class MainDestination(
         enabled = true,
         contentDescription = "Clientes, disponible",
     ),
+    CATALOG(
+        title = "Catálogo",
+        indicator = null,
+        enabled = true,
+        contentDescription = "Catálogo, disponible",
+    ),
     BUDGETS(
         title = "Presupuestos",
         indicator = null,
         enabled = true,
         contentDescription = "Presupuestos, disponible",
-    ),
-    OPERATIONS(
-        title = "Operaciones",
-        indicator = "Fase 2",
-        enabled = false,
-        contentDescription = "Operaciones, no disponible, Fase 2",
     ),
     SETTINGS(
         title = "Configuración",
@@ -86,61 +87,71 @@ fun MainScreen(
     clock: BudgetClock = SystemBudgetClock,
     budgetSharer: BudgetSharer = EmptyBudgetSharer,
     onNewBudgetFromClient: (String) -> Unit = {},
+    startOnHome: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     var selectedDestination by rememberSaveable { mutableStateOf(MainDestination.CLIENTS) }
     var searchRequest by rememberSaveable { mutableStateOf(0) }
     var pendingBudgetClientId by rememberSaveable { mutableStateOf<String?>(null) }
+    var showHome by rememberSaveable { mutableStateOf(startOnHome) }
     // RNF-5: se lee una vez por arranque y se mantiene en memoria.
     var settings by remember(settingsRepository) { mutableStateOf(BusinessSettings.Default) }
     LaunchedEffect(settingsRepository) { settings = settingsRepository.get() }
     val moneyFormatter = remember(settings) { settings.moneyFormatter() }
 
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            MainTopBar(
-                title = selectedDestination.title,
-                searchEnabled = selectedDestination == MainDestination.CLIENTS,
-                onSearchClick = { searchRequest++ },
-            )
-        },
-        bottomBar = {
-            MainNavigationBar(
-                selectedDestination = selectedDestination,
-                onDestinationClick = { selectedDestination = it },
-            )
-        },
-    ) { paddingValues ->
-        when (selectedDestination) {
-            MainDestination.CLIENTS -> ClientsScreen(
-                repository = repository,
-                modifier = Modifier.padding(paddingValues),
-                searchRequest = searchRequest,
-                onNewBudgetClick = { clientId ->
-                    pendingBudgetClientId = clientId
-                    onNewBudgetFromClient(clientId)
-                    selectedDestination = MainDestination.BUDGETS
-                },
-            )
-            MainDestination.BUDGETS -> BudgetsScreen(
-                catalogRepository = catalogRepository,
-                clientRepository = repository,
-                budgetRepository = budgetRepository,
-                budgetSharer = budgetSharer,
-                clock = clock,
-                settings = settings,
-                moneyFormatter = moneyFormatter,
-                initialClientId = pendingBudgetClientId,
-                onInitialClientConsumed = { pendingBudgetClientId = null },
-                modifier = Modifier.padding(paddingValues),
-            )
-            MainDestination.SETTINGS -> SettingsScreen(
-                repository = settingsRepository,
-                onSaved = { settings = it },
-                modifier = Modifier.padding(paddingValues),
-            )
-            MainDestination.OPERATIONS -> Unit
+    if (showHome) {
+        HomeScreen(onStart = { showHome = false }, modifier = modifier)
+    } else {
+        Scaffold(
+            modifier = modifier,
+            topBar = {
+                MainTopBar(
+                    title = selectedDestination.title,
+                    searchEnabled = selectedDestination == MainDestination.CLIENTS,
+                    onSearchClick = { searchRequest++ },
+                )
+            },
+            bottomBar = {
+                MainNavigationBar(
+                    selectedDestination = selectedDestination,
+                    onDestinationClick = { selectedDestination = it },
+                )
+            },
+        ) { paddingValues ->
+            when (selectedDestination) {
+                MainDestination.CLIENTS -> ClientsScreen(
+                    repository = repository,
+                    modifier = Modifier.padding(paddingValues),
+                    searchRequest = searchRequest,
+                    onNewBudgetClick = { clientId ->
+                        pendingBudgetClientId = clientId
+                        onNewBudgetFromClient(clientId)
+                        selectedDestination = MainDestination.BUDGETS
+                    },
+                )
+                MainDestination.CATALOG -> CatalogScreen(
+                    repository = catalogRepository,
+                    modifier = Modifier.padding(paddingValues),
+                    moneyFormatter = moneyFormatter,
+                )
+                MainDestination.BUDGETS -> BudgetsScreen(
+                    catalogRepository = catalogRepository,
+                    clientRepository = repository,
+                    budgetRepository = budgetRepository,
+                    budgetSharer = budgetSharer,
+                    clock = clock,
+                    settings = settings,
+                    moneyFormatter = moneyFormatter,
+                    initialClientId = pendingBudgetClientId,
+                    onInitialClientConsumed = { pendingBudgetClientId = null },
+                    modifier = Modifier.padding(paddingValues),
+                )
+                MainDestination.SETTINGS -> SettingsScreen(
+                    repository = settingsRepository,
+                    onSaved = { settings = it },
+                    modifier = Modifier.padding(paddingValues),
+                )
+            }
         }
     }
 }

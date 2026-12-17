@@ -61,8 +61,8 @@ class BudgetEditRotationTest {
     @Test
     fun dialogoDuplicadoSobreviveRotacion() {
         composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithContentDescription("Comenzar").performClick()
         composeTestRule.onNodeWithContentDescription("Presupuestos, disponible").performClick()
-        composeTestRule.onNodeWithContentDescription("Abrir presupuestos").performClick()
         composeTestRule.onNodeWithContentDescription("Abrir presupuesto").performClick()
         composeTestRule
             .onNodeWithContentDescription("Duplicar presupuesto")
@@ -83,8 +83,8 @@ class BudgetEditRotationTest {
 
     private fun abrirFormulario() {
         composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithContentDescription("Comenzar").performClick()
         composeTestRule.onNodeWithContentDescription("Presupuestos, disponible").performClick()
-        composeTestRule.onNodeWithContentDescription("Abrir presupuestos").performClick()
         composeTestRule.onNodeWithContentDescription("Abrir presupuesto").performClick()
         composeTestRule
             .onNodeWithContentDescription("Editar presupuesto")

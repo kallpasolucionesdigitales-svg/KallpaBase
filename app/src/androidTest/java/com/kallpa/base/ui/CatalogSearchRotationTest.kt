@@ -30,7 +30,7 @@ class CatalogSearchRotationTest {
     fun querySobreviveRotacion() {
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithContentDescription("Presupuestos, disponible").performClick()
+        composeTestRule.onNodeWithContentDescription("Comenzar").performClick()
         composeTestRule.onNodeWithContentDescription("Catálogo, disponible").performClick()
         composeTestRule.onNodeWithContentDescription("Buscar ítem").performTextInput("flet")
         composeTestRule.onNodeWithText("Fletes").assertIsDisplayed()

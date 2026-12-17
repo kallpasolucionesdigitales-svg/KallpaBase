@@ -45,7 +45,7 @@ class BudgetListTest {
                     sharer = FakeBudgetSharer(),
                     clock = FakeBudgetClock(),
                 )
-                BudgetListScreen(state = state, onNewClick = {}, onOpenClick = {}, onBackClick = {})
+                BudgetListScreen(state = state, onNewClick = {}, onOpenClick = {})
             }
         }
         composeTestRule.waitForIdle()

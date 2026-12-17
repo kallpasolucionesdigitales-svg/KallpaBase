@@ -1,9 +1,7 @@
 package com.kallpa.base.ui.budgets
 
-/** Navegación interna del hub; no añade un quinto destino (F-23). */
+/** Navegación interna de presupuestos; el listado es ahora la pantalla principal (F-25). */
 enum class BudgetSection {
-    HUB,
-    CATALOG,
     LIST,
     FORM,
     DETAIL,

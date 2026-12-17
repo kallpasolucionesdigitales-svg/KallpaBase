@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
                         settingsRepository = settingsRepository,
                         budgetSharer = budgetSharer,
                         clock = SystemBudgetClock,
+                        startOnHome = true,
                     )
                 }
             }

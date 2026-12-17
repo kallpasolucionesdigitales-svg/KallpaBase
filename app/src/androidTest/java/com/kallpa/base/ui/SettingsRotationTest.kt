@@ -20,6 +20,7 @@ class SettingsRotationTest {
     @Test
     fun estadoSobreviveRotacion() {
         composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithContentDescription("Comenzar").performClick()
         composeTestRule
             .onNodeWithContentDescription("Configuración, disponible")
             .performClick()

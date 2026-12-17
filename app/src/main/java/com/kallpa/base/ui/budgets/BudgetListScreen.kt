@@ -31,7 +31,6 @@ fun BudgetListScreen(
     onNewClick: () -> Unit,
     onOpenClick: (String) -> Unit,
     onDuplicateClick: (String) -> Unit = {},
-    onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -68,12 +67,6 @@ fun BudgetListScreen(
                     BudgetRow(budget, state, onOpenClick, onDuplicateClick)
                 }
             }
-        }
-        Button(
-            onClick = onBackClick,
-            modifier = Modifier.semantics { contentDescription = "Volver al hub" },
-        ) {
-            Text("Volver al hub")
         }
     }
 }
