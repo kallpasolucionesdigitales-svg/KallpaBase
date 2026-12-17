@@ -60,7 +60,7 @@ object BusinessSettingsValidator {
     const val PREFIJO_ERROR = "El prefijo debe tener entre 1 y 8 letras o números"
     const val SIGUIENTE_NUMERO_ERROR = "El siguiente número debe ser mayor al último asignado"
 
-    private val emailRegex = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+    private val emailRegex = Regex("""^[^@\s]+@[^@\s]+\.[^@\s]+$""")
     private val prefijoRegex = Regex("^[A-Z0-9]{1,8}$")
 
     fun validate(
