@@ -11,7 +11,7 @@ detekt = "2.0.0-alpha.8"
 room = "2.8.5"
 ksp = "2.3.15"
 coroutines = "1.11.0"
-androidxCore = "1.19.0"
+androidxCore = "1.20.0"
 
 [libraries]
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
