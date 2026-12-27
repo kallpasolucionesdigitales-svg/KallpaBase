@@ -1,6 +1,5 @@
 package com.kallpa.base.ui
 
-import android.content.pm.ActivityInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -94,8 +93,7 @@ class BudgetEditRotationTest {
     }
 
     private fun rotar() {
-        composeTestRule.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        composeTestRule.waitForIdle()
+        composeTestRule.rotarALandscape()
     }
 
     private fun editableText(contentDescription: String): String = composeTestRule

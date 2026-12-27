@@ -1,6 +1,5 @@
 package com.kallpa.base.ui
 
-import android.content.pm.ActivityInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -37,8 +36,7 @@ class SettingsRotationTest {
         tax.performTextClearance()
         tax.performTextInput("21")
 
-        composeTestRule.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        composeTestRule.waitForIdle()
+        composeTestRule.rotarALandscape()
         composeTestRule.waitUntil(timeoutMillis = 5_000) {
             runCatching {
                 editableText("Nombre o razón social") == "Negocio rotado"

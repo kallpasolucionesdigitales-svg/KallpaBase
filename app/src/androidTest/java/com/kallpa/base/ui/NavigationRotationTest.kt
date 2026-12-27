@@ -1,6 +1,5 @@
 package com.kallpa.base.ui
 
-import android.content.pm.ActivityInfo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -37,8 +36,7 @@ class NavigationRotationTest {
         composeTestRule.onNodeWithContentDescription("Abrir presupuesto").performClick()
         composeTestRule.onNodeWithText("Detalle del presupuesto").assertIsDisplayed()
 
-        composeTestRule.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        composeTestRule.waitForIdle()
+        composeTestRule.rotarALandscape()
         composeTestRule.waitUntil(timeoutMillis = 5_000) {
             composeTestRule
                 .onAllNodesWithText("Detalle del presupuesto")
