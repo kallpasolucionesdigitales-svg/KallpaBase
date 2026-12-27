@@ -1,6 +1,6 @@
 # Setup de KallpaBase para desarrollo Android
 
-> Estado: **COMPLETADO** · Última actualización: 2026-11-21
+> Estado: **COMPLETADO** · Última actualización: 2026-12-27
 
 ## Entorno detectado
 
@@ -39,6 +39,9 @@
 
 ## Registro de progreso
 
+### 2026-12-27
+- **JDK de CI alineado con local:** ambos jobs de `.github/workflows/android.yml` usan Temurin 25 (antes 21), igual que el JBR 25 de Android Studio documentado en `AGENTS.md`. Se añade protección de rama en `main` con PR obligatorio y checks `Build y checks estáticos` y `Tests instrumentados (API 37)`.
+
 ### 2026-11-21
 - Repositorio `KallpaBase`: rama `main`, commit inicial `dfc4aa8` (solo `README.md`).
 - Todo el scaffold y la documentación se commitearon como `58121ea` ("Setup Android base project (Kotlin, Compose, Gradle 9.6)").
@@ -67,7 +70,7 @@
 - `./gradlew test` → **BUILD SUCCESSFUL**; `./gradlew connectedAndroidTest` → **BUILD SUCCESSFUL** en `KallpaBase_API37 (AVD) - 17`.
 - Nota: `ui-test-junit4` y `ui-test-manifest` no son versionados por el BOM 2026.11.01; se fijaron a `1.13.0` en el catálogo.
 - **Paso 7 completado:** ktlint `14.2.0` + detekt `2.0.0-alpha.6` (la rama 1.x no corre con el JBR 25 local: falla con `--jvm-target 25`; la 2.x usa Kotlin 2.x y funciona). Config en `.editorconfig` y `config/detekt/detekt.yml`; ambos enganchados a `check`.
-- CI en `.github/workflows/android.yml`: job `build` (JDK 21 + setup-android + caché Gradle + `ktlintCheck detekt lint test assembleDebug` + artefactos) y job `instrumented-test` (emulador API 37 / `google_apis` / `pixel_9` + `connectedAndroidTest`).
+- CI en `.github/workflows/android.yml`: job `build` (JDK 25 + setup-android + caché Gradle + `ktlintCheck detekt lint test assembleDebug` + artefactos) y job `instrumented-test` (emulador API 37 / `google_apis` / `pixel_9` + `connectedAndroidTest`).
 - Dependabot en `.github/dependabot.yml`: semanal para `gradle` y `github-actions`.
 - Verificación local: `./gradlew --no-daemon ktlintCheck detekt lint test assembleDebug` → **BUILD SUCCESSFUL** (2m 32s). YAML validado con PyYAML.
 - Commit de cierre del Paso 7: `chore: add CI, linting and dependabot`.
