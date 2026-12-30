@@ -51,12 +51,14 @@ class BudgetDuplicateRepositoryTest {
         assertEquals(1, guardados.first { it.id == original.id }.lines.first().cantidad)
         assertEquals(5, guardados.first { it.id == copia.id }.lines.first().cantidad)
         assertEquals(
-            BudgetCalculator.calculate(original).montoFinalCents,
-            BudgetCalculator.calculate(guardados.first { it.id == original.id }).montoFinalCents,
+            BudgetCalculator.calculate(original).totalPresupuestoCents,
+            BudgetCalculator.calculate(guardados.first { it.id == original.id })
+                .totalPresupuestoCents,
         )
         assertTrue(
-            BudgetCalculator.calculate(original).montoFinalCents !=
-                BudgetCalculator.calculate(guardados.first { it.id == copia.id }).montoFinalCents,
+            BudgetCalculator.calculate(original).totalPresupuestoCents !=
+                BudgetCalculator.calculate(guardados.first { it.id == copia.id })
+                    .totalPresupuestoCents,
         )
     }
 

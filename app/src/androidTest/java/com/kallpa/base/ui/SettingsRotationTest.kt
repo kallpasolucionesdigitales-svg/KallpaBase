@@ -31,10 +31,10 @@ class SettingsRotationTest {
         val taxId = composeTestRule.onNodeWithContentDescription("Identificación fiscal")
         taxId.performScrollTo()
         taxId.performTextInput("20-999")
-        val tax = composeTestRule.onNodeWithContentDescription("Impuesto")
-        tax.performScrollTo()
-        tax.performTextClearance()
-        tax.performTextInput("21")
+        val ganancia = composeTestRule.onNodeWithContentDescription("Ganancia")
+        ganancia.performScrollTo()
+        ganancia.performTextClearance()
+        ganancia.performTextInput("21")
 
         composeTestRule.rotarALandscape()
         composeTestRule.waitUntil(timeoutMillis = 5_000) {
@@ -45,7 +45,7 @@ class SettingsRotationTest {
 
         assertEquals("Negocio rotado", editableText("Nombre o razón social"))
         assertEquals("20-999", editableText("Identificación fiscal"))
-        assertEquals("21", editableText("Impuesto"))
+        assertEquals("21", editableText("Ganancia"))
     }
 
     private fun editableText(contentDescription: String): String = composeTestRule

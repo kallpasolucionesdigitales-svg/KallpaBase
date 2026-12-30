@@ -38,19 +38,7 @@ class SettingsState internal constructor(
     }
 
     fun onFieldChange(field: SettingsField, value: String) {
-        val input = uiState.input
-        val updated = when (field) {
-            SettingsField.NOMBRE -> input.copy(nombre = value)
-            SettingsField.IDENTIFICACION -> input.copy(identificacionFiscal = value)
-            SettingsField.DIRECCION -> input.copy(direccion = value)
-            SettingsField.TELEFONO -> input.copy(telefono = value)
-            SettingsField.EMAIL -> input.copy(email = value)
-            SettingsField.IMPUESTO -> input.copy(impuestoText = value)
-            SettingsField.VIGENCIA -> input.copy(vigenciaText = value)
-            SettingsField.PREFIJO -> input.copy(prefijo = value)
-            SettingsField.SIGUIENTE -> input.copy(siguienteNumeroText = value)
-        }
-        setInput(updated)
+        setInput(updateField(uiState.input, field, value))
         uiState = uiState.copy(validation = BusinessSettingsValidation(), message = null)
     }
 
@@ -103,3 +91,28 @@ class SettingsState internal constructor(
         onInputChange(input)
     }
 }
+
+private typealias FieldSetter = BusinessSettingsInput.(String) -> BusinessSettingsInput
+
+private val fieldSetters: Map<SettingsField, FieldSetter> = mapOf(
+    SettingsField.NOMBRE to { copy(nombre = it) },
+    SettingsField.IDENTIFICACION to { copy(identificacionFiscal = it) },
+    SettingsField.DIRECCION to { copy(direccion = it) },
+    SettingsField.TELEFONO to { copy(telefono = it) },
+    SettingsField.EMAIL to { copy(email = it) },
+    SettingsField.VIGENCIA to { copy(vigenciaText = it) },
+    SettingsField.PREFIJO to { copy(prefijo = it) },
+    SettingsField.SIGUIENTE to { copy(siguienteNumeroText = it) },
+    SettingsField.GANANCIA to { copy(gananciaText = it) },
+    SettingsField.DESCUENTO to { copy(descuentoText = it) },
+    SettingsField.UMBRAL to { copy(umbralText = it) },
+    SettingsField.HORAS to { copy(horasText = it) },
+    SettingsField.TARIFA to { copy(tarifaHoraText = it) },
+    SettingsField.INSUMO to { copy(insumoText = it) },
+)
+
+private fun updateField(
+    input: BusinessSettingsInput,
+    field: SettingsField,
+    value: String,
+): BusinessSettingsInput = fieldSetters.getValue(field).invoke(input, value)

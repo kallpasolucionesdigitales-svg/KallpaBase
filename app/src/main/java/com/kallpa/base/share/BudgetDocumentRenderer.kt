@@ -12,10 +12,11 @@ import java.util.UUID
 data class BudgetDocumentData(
     val cliente: String,
     val lineas: List<String>,
-    val subtotal: String,
+    val base: String,
+    val ganancia: String,
+    val costosFijos: String,
     val descuento: String,
-    val impuesto: String,
-    val montoFinal: String,
+    val total: String,
     val estado: String,
     val vigencia: String,
     val emisorNombre: String = "",
@@ -70,10 +71,11 @@ class BudgetDocumentRenderer(private val context: Context) {
             add("Presupuesto")
             add("Cliente: ${data.cliente}")
             addAll(data.lineas)
-            add("Subtotal: ${data.subtotal}")
+            add("Base: ${data.base}")
+            add("Ganancia: ${data.ganancia}")
+            add("Costos fijos: ${data.costosFijos}")
             add("Descuento: ${data.descuento}")
-            add("Impuesto: ${data.impuesto}")
-            add("Monto final: ${data.montoFinal}")
+            add("Total presupuesto: ${data.total}")
             add("Estado: ${data.estado}")
             add("Vigencia: ${data.vigencia}")
         }

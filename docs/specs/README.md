@@ -26,3 +26,4 @@ El inventario de funcionalidades, prioridades y decisiones de producto está en 
 | 007 | Editar y duplicar presupuestos | cerrado | `feature/007-editar-duplicar-presupuestos` | [#19](https://github.com/kallpasolucionesdigitales-svg/KallpaBase/pull/19) |
 | 008 | Configuración del negocio | cerrado | `feature/008-configuracion-negocio` | [#20](https://github.com/kallpasolucionesdigitales-svg/KallpaBase/pull/20) |
 | 009 | Shell y navegación principal v2 | verificado | `feature/009-shell-navegacion` | — |
+| 010 | Costos y cálculo de presupuestos | verificado | `feature/010-costos-y-calculo-presupuesto` | — |

@@ -112,15 +112,6 @@ private fun SettingsContent(
             onCurrencyChange = onCurrencyChange,
         )
 
-        SectionTitle("Impuesto por defecto")
-        SettingField(
-            label = "Impuesto (%)",
-            value = input.impuestoText,
-            error = validation.impuestoError,
-            description = "Impuesto",
-            onValueChange = { onFieldChange(SettingsField.IMPUESTO, it) },
-        )
-
         SectionTitle("Vigencia por defecto")
         SettingField(
             label = "Vigencia (días)",
@@ -144,6 +135,50 @@ private fun SettingsContent(
             error = validation.siguienteNumeroError,
             description = "Siguiente número",
             onValueChange = { onFieldChange(SettingsField.SIGUIENTE, it) },
+        )
+
+        SectionTitle("Valores por defecto de presupuesto")
+        SettingField(
+            label = "Ganancia (%)",
+            value = input.gananciaText,
+            error = validation.gananciaError,
+            description = "Ganancia",
+            onValueChange = { onFieldChange(SettingsField.GANANCIA, it) },
+        )
+        SettingField(
+            label = "Descuento por cantidad (%)",
+            value = input.descuentoText,
+            error = validation.descuentoError,
+            description = "Descuento",
+            onValueChange = { onFieldChange(SettingsField.DESCUENTO, it) },
+        )
+        SettingField(
+            label = "Umbral de cantidad",
+            value = input.umbralText,
+            error = validation.umbralError,
+            description = "Umbral de descuento",
+            onValueChange = { onFieldChange(SettingsField.UMBRAL, it) },
+        )
+        SettingField(
+            label = "Horas por defecto",
+            value = input.horasText,
+            error = validation.horasError,
+            description = "Horas",
+            onValueChange = { onFieldChange(SettingsField.HORAS, it) },
+        )
+        SettingField(
+            label = "Tarifa por hora",
+            value = input.tarifaHoraText,
+            error = validation.tarifaError,
+            description = "Tarifa por hora",
+            onValueChange = { onFieldChange(SettingsField.TARIFA, it) },
+        )
+        SettingField(
+            label = "Insumo papelería",
+            value = input.insumoText,
+            error = validation.insumoError,
+            description = "Insumo papelería",
+            onValueChange = { onFieldChange(SettingsField.INSUMO, it) },
         )
 
         uiState.message?.let { message ->

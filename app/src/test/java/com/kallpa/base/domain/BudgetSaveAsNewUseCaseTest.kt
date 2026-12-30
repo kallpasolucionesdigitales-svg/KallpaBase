@@ -45,11 +45,10 @@ class BudgetSaveAsNewUseCaseTest {
         catalogItemId = "item-1",
         descripcion = "Gorra",
         cantidad = 1,
-        costoMaterialCents = 220_000L,
-        costoInsumosCents = 130_000L,
+        costoBaseCents = 150_000L,
+        gananciaBps = 3_000,
         horasCents = 50L,
-        tarifaHoraCents = 250_000L,
-        gastosFijosPorHoraCents = 50_000L,
-        margenGananciaBps = 3_000,
+        tarifaHoraCents = 1_800_000L,
+        insumoPapeleriaCents = 350_000L,
     )
 }

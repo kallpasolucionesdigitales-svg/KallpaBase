@@ -1,6 +1,6 @@
 package com.kallpa.base.domain
 
-/** Presupuesto persistido. Los porcentajes se guardan en puntos base (10 % = 1000). */
+/** Presupuesto persistido (spec 010). Sin descuento ni impuesto globales. */
 data class Budget(
     val id: String,
     val clienteId: String,
@@ -10,8 +10,6 @@ data class Budget(
     val fechaEnvioMillis: Long? = null,
     val fechaVencimientoMillis: Long? = null,
     val vigenciaDias: Int = DEFAULT_VIGENCIA_DIAS,
-    val descuentoGlobalBps: Int = 0,
-    val impuestoGlobalBps: Int = 0,
     val lines: List<BudgetLine> = emptyList(),
 ) {
     companion object {

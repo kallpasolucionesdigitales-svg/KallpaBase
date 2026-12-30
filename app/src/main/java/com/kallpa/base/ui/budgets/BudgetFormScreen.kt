@@ -31,6 +31,7 @@ fun BudgetFormScreen(
     val validation = state.uiState.validation
     val totals = state.previewTotals()
     val clientName = state.uiState.clientName(draft.clienteId)
+    val moneyFormatter = state.moneyFormatter
 
     Column(
         modifier = modifier
@@ -58,8 +59,7 @@ fun BudgetFormScreen(
             Button(
                 onClick = { state.addLine(item) },
                 modifier = Modifier.semantics {
-                    contentDescription =
-                        "Agregar línea: ${item.descripcion}"
+                    contentDescription = "Agregar línea: ${item.descripcion}"
                 },
             ) {
                 Text("Agregar ${item.descripcion}")
@@ -78,24 +78,6 @@ fun BudgetFormScreen(
         }
 
         OutlinedTextField(
-            value = draft.descuentoText,
-            onValueChange = { state.onGlobalChange(BudgetGlobalField.DESCUENTO, it) },
-            label = { Text("Descuento (%)") },
-            singleLine = true,
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics { contentDescription = "Descuento" },
-        )
-        OutlinedTextField(
-            value = draft.impuestoText,
-            onValueChange = { state.onGlobalChange(BudgetGlobalField.IMPUESTO, it) },
-            label = { Text("Impuesto (%)") },
-            singleLine = true,
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics { contentDescription = "Impuesto" },
-        )
-        OutlinedTextField(
             value = draft.vigenciaText,
             onValueChange = { state.onGlobalChange(BudgetGlobalField.VIGENCIA, it) },
             label = { Text("Vigencia (días)") },
@@ -107,12 +89,42 @@ fun BudgetFormScreen(
         )
         validation?.vigenciaError?.let { ErrorText(it) }
 
-        val moneyFormatter = state.moneyFormatter
-        Text("Subtotal: ${moneyFormatter.format(totals.subtotalCents)}")
-        Text("Ganancia: ${moneyFormatter.format(totals.lines.sumOf { it.gananciaCents })}")
-        Text("Descuento: ${moneyFormatter.format(totals.descuentoCents)}")
-        Text("Impuesto: ${moneyFormatter.format(totals.impuestoCents)}")
-        Text("Monto final: ${moneyFormatter.format(totals.montoFinalCents)}")
+        Text("Totales", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "Base: ${moneyFormatter.format(totals.baseTotalCents)}",
+            modifier = Modifier.semantics { contentDescription = "Base total" },
+        )
+        Text(
+            "Ganancia: ${moneyFormatter.format(totals.gananciaTotalCents)}",
+            modifier = Modifier.semantics { contentDescription = "Ganancia total" },
+        )
+        Text(
+            "Costos fijos: ${moneyFormatter.format(totals.costoFijoTotalCents)}",
+            modifier = Modifier.semantics { contentDescription = "Costos fijos totales" },
+        )
+        Text(
+            "Descuento sobre producto: " +
+                moneyFormatter.format(totals.descuentoSobreProductoTotalCents),
+            modifier = Modifier.semantics {
+                contentDescription = "Descuento sobre producto total"
+            },
+        )
+        Text(
+            "Descuento sobre costo fijo: " +
+                moneyFormatter.format(totals.descuentoSobreCostoFijoTotalCents),
+            modifier = Modifier.semantics {
+                contentDescription = "Descuento sobre costo fijo total"
+            },
+        )
+        Text(
+            "Descuento total: ${moneyFormatter.format(totals.descuentoTotalCents)}",
+            modifier = Modifier.semantics { contentDescription = "Descuento total" },
+        )
+        Text(
+            "Total presupuesto: ${moneyFormatter.format(totals.totalPresupuestoCents)}",
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.semantics { contentDescription = "Total presupuesto" },
+        )
 
         Button(
             onClick = { state.save(onSaved) },
@@ -171,58 +183,97 @@ private fun BudgetLineEditor(
     error: String?,
     state: BudgetState,
 ) {
+    val moneyFormatter = state.moneyFormatter
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(line.descripcion, style = MaterialTheme.typography.titleSmall)
-            val moneyFormatter = state.moneyFormatter
-            Text("Costo: ${moneyFormatter.format(totals?.costoLineaCents ?: 0L)}")
-            val ganancia = moneyFormatter.format(totals?.gananciaCents ?: 0L)
-            Text("Ganancia (${line.margenGananciaBps / 100} %): $ganancia")
-            if (totals?.precioBajoCosto == true) {
-                Text("Precio por debajo del costo", color = MaterialTheme.colorScheme.error)
-            }
+            Text("Costo base: ${moneyFormatter.format(line.costoBaseCents)}")
+            Text(
+                "Base línea: ${moneyFormatter.format(totals?.baseLineaCents ?: 0L)}",
+                modifier = Modifier.semantics {
+                    contentDescription = "Base línea: ${line.descripcion}"
+                },
+            )
+            Text(
+                "Ganancia: ${moneyFormatter.format(totals?.gananciaCents ?: 0L)}",
+                modifier = Modifier.semantics {
+                    contentDescription = "Ganancia de línea: ${line.descripcion}"
+                },
+            )
+            Text(
+                "Mano de obra: ${moneyFormatter.format(totals?.manoObraCents ?: 0L)}",
+                modifier = Modifier.semantics {
+                    contentDescription = "Mano de obra de línea: ${line.descripcion}"
+                },
+            )
+            Text(
+                "Insumo papelería: ${moneyFormatter.format(totals?.insumoCents ?: 0L)}",
+                modifier = Modifier.semantics {
+                    contentDescription = "Insumo papelería de línea: ${line.descripcion}"
+                },
+            )
+            Text(
+                "Costo fijo: ${moneyFormatter.format(totals?.costoFijoCents ?: 0L)}",
+                modifier = Modifier.semantics {
+                    contentDescription = "Costo fijo de línea: ${line.descripcion}"
+                },
+            )
+            Text(
+                "Descuento sobre producto: " +
+                    moneyFormatter.format(totals?.descuentoSobreProductoCents ?: 0L),
+                modifier = Modifier.semantics {
+                    contentDescription = "Descuento sobre producto de línea: ${line.descripcion}"
+                },
+            )
+            Text(
+                "Descuento sobre costo fijo: " +
+                    moneyFormatter.format(totals?.descuentoSobreCostoFijoCents ?: 0L),
+                modifier = Modifier.semantics {
+                    contentDescription = "Descuento sobre costo fijo de línea: ${line.descripcion}"
+                },
+            )
+            Text(
+                "Total línea: ${moneyFormatter.format(totals?.totalLineaCents ?: 0L)}",
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.semantics {
+                    contentDescription = "Total línea: ${line.descripcion}"
+                },
+            )
             error?.let { ErrorText(it) }
-            OutlinedTextField(
+            LineField(
                 value = line.cantidadText,
-                onValueChange = { state.onLineChange(line.id, BudgetLineField.CANTIDAD, it) },
-                label = { Text("Cantidad") },
-                singleLine = true,
+                label = "Cantidad",
+                description = "Cantidad de ${line.descripcion}",
                 isError = error != null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics { contentDescription = "Cantidad de ${line.descripcion}" },
-            )
-            OutlinedTextField(
+            ) { state.onLineChange(line.id, BudgetLineField.CANTIDAD, it) }
+            LineField(
+                value = line.gananciaText,
+                label = "Ganancia (%)",
+                description = "Ganancia de ${line.descripcion}",
+            ) { state.onLineChange(line.id, BudgetLineField.GANANCIA, it) }
+            LineField(
+                value = line.descuentoText,
+                label = "Descuento (%)",
+                description = "Descuento de ${line.descripcion}",
+            ) { state.onLineChange(line.id, BudgetLineField.DESCUENTO, it) }
+            LineField(
                 value = line.horasText,
-                onValueChange = { state.onLineChange(line.id, BudgetLineField.HORAS, it) },
-                label = { Text("Horas") },
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics { contentDescription = "Horas de ${line.descripcion}" },
-            )
-            OutlinedTextField(
+                label = "Horas",
+                description = "Horas de ${line.descripcion}",
+            ) { state.onLineChange(line.id, BudgetLineField.HORAS, it) }
+            LineField(
                 value = line.tarifaHoraText,
-                onValueChange = { state.onLineChange(line.id, BudgetLineField.TARIFA, it) },
-                label = { Text("Tarifa por hora") },
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics { contentDescription = "Tarifa por hora de ${line.descripcion}" },
-            )
-            OutlinedTextField(
-                value = line.precioManualText,
-                onValueChange = { state.onLineChange(line.id, BudgetLineField.PRECIO_MANUAL, it) },
-                label = { Text("Precio unitario MAYOR") },
-                singleLine = true,
-                isError = error != null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics { contentDescription = "Precio unitario de ${line.descripcion}" },
-            )
+                label = "Tarifa por hora",
+                description = "Tarifa por hora de ${line.descripcion}",
+            ) { state.onLineChange(line.id, BudgetLineField.TARIFA, it) }
+            LineField(
+                value = line.insumoText,
+                label = "Insumo papelería",
+                description = "Insumo papelería de ${line.descripcion}",
+            ) { state.onLineChange(line.id, BudgetLineField.INSUMO, it) }
             Button(
                 onClick = { state.refreshLineFromCatalog(line.id) },
                 modifier = Modifier.semantics { contentDescription = "Actualizar desde catálogo" },
@@ -232,14 +283,33 @@ private fun BudgetLineEditor(
             Button(
                 onClick = { state.removeLine(line.id) },
                 modifier = Modifier.semantics {
-                    contentDescription =
-                        "Quitar línea: ${line.descripcion}"
+                    contentDescription = "Quitar línea: ${line.descripcion}"
                 },
             ) {
                 Text("Quitar línea")
             }
         }
     }
+}
+
+@Composable
+private fun LineField(
+    value: String,
+    label: String,
+    description: String,
+    isError: Boolean = false,
+    onValueChange: (String) -> Unit,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        singleLine = true,
+        isError = isError,
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = description },
+    )
 }
 
 @Composable

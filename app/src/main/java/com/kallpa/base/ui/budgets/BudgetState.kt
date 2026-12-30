@@ -16,6 +16,7 @@ import com.kallpa.base.domain.BudgetValidationResult
 import com.kallpa.base.domain.BudgetValidator
 import com.kallpa.base.domain.BusinessSettings
 import com.kallpa.base.domain.CatalogItem
+import com.kallpa.base.domain.DiscountSuggestion
 import com.kallpa.base.domain.MoneyFormatter
 import com.kallpa.base.domain.canEditInPlace
 import com.kallpa.base.domain.duplicate
@@ -30,9 +31,9 @@ import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-enum class BudgetLineField { CANTIDAD, HORAS, TARIFA, PRECIO_MANUAL }
+enum class BudgetLineField { CANTIDAD, GANANCIA, DESCUENTO, HORAS, TARIFA, INSUMO }
 
-enum class BudgetGlobalField { DESCUENTO, IMPUESTO, VIGENCIA }
+enum class BudgetGlobalField { VIGENCIA }
 
 @Stable
 // Un evento público por acción de la UI, igual que CatalogState (spec 005).
@@ -142,7 +143,13 @@ class BudgetState internal constructor(
 
     fun addLine(item: CatalogItem) {
         val draft = uiState.draft
-        val line = item.toDraftLine(UUID.randomUUID().toString(), moneyFormatter)
+        val sugerido = DiscountSuggestion.forCantidad(
+            1,
+            settings.umbralDescuento,
+            settings.descuentoBps,
+        )
+        val line = item.toDraftLine(UUID.randomUUID().toString(), settings, moneyFormatter)
+            .copy(descuentoText = decimalText(sugerido.toLong(), 100))
         setDraft(draft.copy(lines = draft.lines + line))
     }
 
@@ -156,12 +163,18 @@ class BudgetState internal constructor(
         setDraft(
             draft.copy(
                 lines = draft.lines.map { line ->
-                    when {
-                        line.id != lineId -> line
-                        field == BudgetLineField.CANTIDAD -> line.copy(cantidadText = value)
-                        field == BudgetLineField.HORAS -> line.copy(horasText = value)
-                        field == BudgetLineField.TARIFA -> line.copy(tarifaHoraText = value)
-                        else -> line.copy(precioManualText = value)
+                    if (line.id != lineId) {
+                        line
+                    } else {
+                        when (field) {
+                            BudgetLineField.CANTIDAD -> line.withCantidad(value)
+                            BudgetLineField.GANANCIA -> line.copy(gananciaText = value)
+                            BudgetLineField.DESCUENTO ->
+                                line.copy(descuentoText = value, descuentoOverride = true)
+                            BudgetLineField.HORAS -> line.copy(horasText = value)
+                            BudgetLineField.TARIFA -> line.copy(tarifaHoraText = value)
+                            BudgetLineField.INSUMO -> line.copy(insumoText = value)
+                        }
                     }
                 },
             ),
@@ -169,12 +182,25 @@ class BudgetState internal constructor(
         uiState = uiState.copy(validation = null)
     }
 
+    /** Al cambiar la cantidad se recalcula la sugerencia y se descarta el override (RF-5). */
+    private fun BudgetLineDraft.withCantidad(value: String): BudgetLineDraft {
+        val cantidad = value.trim().toIntOrNull() ?: 0
+        val sugerido = DiscountSuggestion.forCantidad(
+            cantidad,
+            settings.umbralDescuento,
+            settings.descuentoBps,
+        )
+        return copy(
+            cantidadText = value,
+            descuentoOverride = false,
+            descuentoText = decimalText(sugerido.toLong(), 100),
+        )
+    }
+
     fun onGlobalChange(field: BudgetGlobalField, value: String) {
         val draft = uiState.draft
         setDraft(
             when (field) {
-                BudgetGlobalField.DESCUENTO -> draft.copy(descuentoText = value)
-                BudgetGlobalField.IMPUESTO -> draft.copy(impuestoText = value)
                 BudgetGlobalField.VIGENCIA -> draft.copy(vigenciaText = value)
             },
         )
@@ -187,7 +213,7 @@ class BudgetState internal constructor(
         val item = uiState.catalogItems.firstOrNull {
             it.id == line.catalogItemId && it.activo
         }
-        val refreshed = line.updatedFrom(item, moneyFormatter)
+        val refreshed = line.updatedFrom(item)
         if (refreshed === line) {
             uiState = uiState.copy(message = "El producto no está disponible en el catálogo activo")
             return
@@ -277,16 +303,8 @@ class BudgetState internal constructor(
         }
     }
 
-    private fun validateDraft(draft: BudgetFormDraft): BudgetValidationResult {
-        val invalidPrices = draft.lines
-            .filter { line ->
-                line.precioManualText.isNotBlank() &&
-                    BudgetValidator.validateManualPrice(line.precioManualText) != null
-            }
-            .map { it.id }
-            .toSet()
-        return BudgetValidator.validate(draft.toDomain("", clock.nowMillis()), invalidPrices)
-    }
+    private fun validateDraft(draft: BudgetFormDraft): BudgetValidationResult =
+        BudgetValidator.validate(draft.toDomain("", clock.nowMillis()))
 
     fun setState(id: String, state: DomainBudgetState) {
         val budget = uiState.budgets.firstOrNull { it.id == id } ?: return
@@ -347,7 +365,7 @@ class BudgetState internal constructor(
     fun share(budget: Budget, channel: BudgetChannel, attachment: BudgetAttachment): Boolean {
         val client = uiState.clients.firstOrNull { it.id == budget.clienteId }
         val totals = totals(budget)
-        val totalText = moneyFormatter.format(totals.montoFinalCents)
+        val totalText = moneyFormatter.format(totals.totalPresupuestoCents)
         val body = "Presupuesto para ${client?.nombre.orEmpty()}: $totalText. " +
             "Estado: ${budget.estado.label}"
         val path = when (attachment) {
@@ -390,5 +408,12 @@ class BudgetState internal constructor(
         }
     }
 }
+
+private fun decimalText(units: Long, divisor: Int): String = java.math.BigDecimal(units)
+    .divide(java.math.BigDecimal(divisor), 2, java.math.RoundingMode.HALF_UP)
+    .toString()
+    .trimEnd('0')
+    .trimEnd('.')
+    .ifEmpty { "0" }
 
 private class BudgetNotEditableException : IllegalStateException("El presupuesto ya no es editable")

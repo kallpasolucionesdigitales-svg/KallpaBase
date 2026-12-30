@@ -20,8 +20,6 @@ data class BudgetEntity(
     @ColumnInfo(name = "fecha_envio_millis") val fechaEnvioMillis: Long? = null,
     @ColumnInfo(name = "fecha_vencimiento_millis") val fechaVencimientoMillis: Long? = null,
     @ColumnInfo(name = "vigencia_dias") val vigenciaDias: Int,
-    @ColumnInfo(name = "descuento_global_bps") val descuentoGlobalBps: Int,
-    @ColumnInfo(name = "impuesto_global_bps") val impuestoGlobalBps: Int,
 )
 
 fun Budget.toEntity(): BudgetEntity = BudgetEntity(
@@ -33,8 +31,6 @@ fun Budget.toEntity(): BudgetEntity = BudgetEntity(
     fechaEnvioMillis = fechaEnvioMillis,
     fechaVencimientoMillis = fechaVencimientoMillis,
     vigenciaDias = vigenciaDias,
-    descuentoGlobalBps = descuentoGlobalBps,
-    impuestoGlobalBps = impuestoGlobalBps,
 )
 
 fun BudgetEntity.toDomain(lines: List<com.kallpa.base.domain.BudgetLine>): Budget = Budget(
@@ -46,7 +42,5 @@ fun BudgetEntity.toDomain(lines: List<com.kallpa.base.domain.BudgetLine>): Budge
     fechaEnvioMillis = fechaEnvioMillis,
     fechaVencimientoMillis = fechaVencimientoMillis,
     vigenciaDias = vigenciaDias,
-    descuentoGlobalBps = descuentoGlobalBps,
-    impuestoGlobalBps = impuestoGlobalBps,
     lines = lines,
 )

@@ -5,8 +5,9 @@ import androidx.room.Room
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kallpa.base.data.local.KallpaDatabase
+import com.kallpa.base.data.local.LegacyBudgetBackup
+import com.kallpa.base.data.local.Migration4To5
 import com.kallpa.base.domain.BusinessSettings
-import com.kallpa.base.testing.FakeBudgetClock
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -32,59 +33,60 @@ class SettingsMigrationTest {
     }
 
     @Test
-    fun migraV3AV4ConDefaultsYBackfill() = runBlocking {
+    fun migraV3AV5ConservaClientesCatalogoYConfiguracion() = runBlocking {
         database = openMigrated()
         val connection = database.openHelper.writableDatabase
 
-        assertEquals(
-            BusinessSettings.Default.copy(siguienteNumero = 3),
-            settingsRepository().get(),
-        )
+        assertEquals(BusinessSettings.Default, settingsRepository().get())
         assertTrue(hasColumn(connection, "budget", "numero"))
-        assertEquals("''", columnDefault(connection, "budget", "numero"))
         assertTrue(hasIndex(connection, "index_budget_numero"))
-        assertEquals(3, nextNumber(connection))
+        assertEquals(1, nextNumber(connection))
+        assertTrue(hasColumn(connection, "budget_item", "costo_base_cents"))
+        assertTrue(!hasColumn(connection, "business_settings", "impuesto_bps"))
 
-        assertEquals("P-0001", number("budget-1"))
-        assertEquals("P-0002", number("budget-2"))
-
-        val budgets = RoomBudgetRepository(database.budgetDao(), FakeBudgetClock()).list()
-        assertEquals(2, budgets.size)
+        assertEquals(0, countRows("budget"))
+        assertEquals(0, countRows("budget_item"))
         assertEquals("Ana Pérez", RoomClientRepository(database.clientDao()).list().single().nombre)
         assertEquals(
             "Fletes",
             RoomCatalogRepository(database.catalogDao()).list().single().descripcion,
         )
-        assertEquals(1, budgets.first { it.id == "budget-1" }.lines.size)
-        assertEquals(1, budgets.first { it.id == "budget-2" }.lines.size)
     }
 
     @Test
     fun elIndiceUnicoImpideNumerosRepetidos() = runBlocking {
         database = openMigrated()
+        val connection = database.openHelper.writableDatabase
+        connection.execSQL(
+            "INSERT INTO `budget` (`id`, `cliente_id`, `numero`, `estado`, " +
+                "`fecha_emision_millis`, `vigencia_dias`) VALUES ('budget-3', 'cliente-1', " +
+                "'P-0001', 'BORRADOR', 3000, 7)",
+        )
         val result = runCatching {
-            database.openHelper.writableDatabase.execSQL(
+            connection.execSQL(
                 "INSERT INTO `budget` (`id`, `cliente_id`, `numero`, `estado`, " +
-                    "`fecha_emision_millis`, `vigencia_dias`, `descuento_global_bps`, " +
-                    "`impuesto_global_bps`) VALUES ('budget-3', 'cliente-1', 'P-0001', " +
-                    "'BORRADOR', 3000, 7, 0, 0)",
+                    "`fecha_emision_millis`, `vigencia_dias`) VALUES ('budget-4', 'cliente-1', " +
+                    "'P-0001', 'BORRADOR', 4000, 7)",
             )
         }
         assertTrue(result.isFailure)
-        assertEquals(2, countRows("budget"))
+        assertEquals(1, countRows("budget"))
     }
 
     private fun openMigrated(): KallpaDatabase =
         Room.databaseBuilder(context, KallpaDatabase::class.java, databaseName)
-            .addMigrations(KallpaDatabase.MIGRATION_3_4)
+            .addMigrations(
+                KallpaDatabase.MIGRATION_3_4,
+                Migration4To5(object : LegacyBudgetBackup {
+                    override fun write(db: SupportSQLiteDatabase) = Unit
+                }),
+            )
             .build()
 
     private fun settingsRepository() = RoomBusinessSettingsRepository(
         database.businessSettingsDao(),
         database.budgetDao(),
     )
-
-    private suspend fun number(id: String): String? = database.budgetDao().getBudget(id)?.numero
 
     private fun nextNumber(db: SupportSQLiteDatabase): Int {
         val cursor = db.query("SELECT siguiente_numero FROM business_settings WHERE id = 1")
@@ -101,18 +103,6 @@ class SettingsMigrationTest {
                 if (it.getString(it.getColumnIndexOrThrow("name")) == column) return true
             }
             false
-        }
-    }
-
-    private fun columnDefault(db: SupportSQLiteDatabase, table: String, column: String): String? {
-        val cursor = db.query("PRAGMA table_info(`$table`)")
-        return cursor.use {
-            while (it.moveToNext()) {
-                if (it.getString(it.getColumnIndexOrThrow("name")) == column) {
-                    return it.getString(it.getColumnIndexOrThrow("dflt_value"))
-                }
-            }
-            null
         }
     }
 

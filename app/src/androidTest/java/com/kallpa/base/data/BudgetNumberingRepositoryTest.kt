@@ -41,12 +41,14 @@ class BudgetNumberingRepositoryTest {
         val original = repository.get("budget-1")!!
         assertEquals("P-0001", original.numero)
 
-        val editado = original.toDraft().copy(impuestoText = "12").applyTo(original)
+        val editado = original.toDraft().copy(
+            lines = listOf(original.toDraft().lines.first().copy(gananciaText = "25")),
+        ).applyTo(original)
         repository.save(editado)
 
         val guardado = repository.get("budget-1")!!
         assertEquals("P-0001", guardado.numero)
-        assertEquals(1200, guardado.impuestoGlobalBps)
+        assertEquals(2_500, guardado.lines.first().gananciaBps)
     }
 
     @Test

@@ -19,7 +19,7 @@ class BudgetValidatorTest {
     }
 
     @Test
-    fun cantidadYPrecioInvalidos() {
+    fun cantidadInvalida() {
         val budget = Budget(
             id = "budget-1",
             clienteId = "client-1",
@@ -31,8 +31,33 @@ class BudgetValidatorTest {
 
         assertFalse(errors.isValid)
         assertEquals(BudgetValidator.CANTIDAD_ERROR, errors.errorFor("line-1"))
-        assertEquals(BudgetValidator.PRECIO_ERROR, BudgetValidator.validateManualPrice("abc"))
-        assertEquals(BudgetValidator.PRECIO_ERROR, BudgetValidator.validateManualPrice("-1"))
+    }
+
+    @Test
+    fun porcentajeHorasEImportesInvalidos() {
+        val ganancia = presupuesto(line(gananciaBps = 10_001))
+        assertEquals(
+            BudgetValidator.PORCENTAJE_ERROR,
+            BudgetValidator.validate(ganancia).errorFor("line-1"),
+        )
+
+        val descuento = presupuesto(line(descuentoBps = -1))
+        assertEquals(
+            BudgetValidator.PORCENTAJE_ERROR,
+            BudgetValidator.validate(descuento).errorFor("line-1"),
+        )
+
+        val horas = presupuesto(line(horasCents = -1L))
+        assertEquals(
+            BudgetValidator.HORAS_ERROR,
+            BudgetValidator.validate(horas).errorFor("line-1"),
+        )
+
+        val importe = presupuesto(line(insumoPapeleriaCents = -1L))
+        assertEquals(
+            BudgetValidator.IMPORTE_ERROR,
+            BudgetValidator.validate(importe).errorFor("line-1"),
+        )
     }
 
     @Test
@@ -45,16 +70,30 @@ class BudgetValidatorTest {
         assertEquals(BudgetValidator.LINES_ERROR, errors.linesError)
     }
 
-    private fun line(id: String = "line-1", cantidad: Int = 1) = BudgetLine(
+    private fun presupuesto(line: BudgetLine) = Budget(
+        id = "budget-1",
+        clienteId = "client-1",
+        fechaEmisionMillis = 1_000L,
+        lines = listOf(line),
+    )
+
+    private fun line(
+        id: String = "line-1",
+        cantidad: Int = 1,
+        gananciaBps: Int = 3_000,
+        descuentoBps: Int = 0,
+        horasCents: Long = 50L,
+        insumoPapeleriaCents: Long = 350_000L,
+    ) = BudgetLine(
         id = id,
         catalogItemId = "item-1",
         descripcion = "Gorra",
         cantidad = cantidad,
-        costoMaterialCents = 220_000L,
-        costoInsumosCents = 130_000L,
-        horasCents = 50L,
-        tarifaHoraCents = 250_000L,
-        gastosFijosPorHoraCents = 50_000L,
-        margenGananciaBps = 3_000,
+        costoBaseCents = 150_000L,
+        gananciaBps = gananciaBps,
+        descuentoBps = descuentoBps,
+        horasCents = horasCents,
+        tarifaHoraCents = 1_800_000L,
+        insumoPapeleriaCents = insumoPapeleriaCents,
     )
 }

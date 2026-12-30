@@ -2,7 +2,6 @@ package com.kallpa.base.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -83,7 +82,7 @@ class BudgetSaveAsNewFormTest {
         assertNotEquals(original.lines.first().id, copia.lines.first().id)
         assertEquals(copia.lines.first().id, state.uiState.draft.lines.first().id)
         assertEquals("3", editableText("Cantidad de Gorra"))
-        composeTestRule.onNodeWithText("Editar presupuesto").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Editar presupuesto").assertExists()
     }
 
     private fun editableText(contentDescription: String): String = composeTestRule

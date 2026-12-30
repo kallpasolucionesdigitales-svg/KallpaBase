@@ -79,7 +79,8 @@ private fun BudgetRow(
     onDuplicateClick: (String) -> Unit,
 ) {
     var confirmDuplicate by rememberSaveable { mutableStateOf(false) }
-    val total = state.moneyFormatter.format(BudgetCalculator.calculate(budget).montoFinalCents)
+    val total =
+        state.moneyFormatter.format(BudgetCalculator.calculate(budget).totalPresupuestoCents)
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(12.dp),

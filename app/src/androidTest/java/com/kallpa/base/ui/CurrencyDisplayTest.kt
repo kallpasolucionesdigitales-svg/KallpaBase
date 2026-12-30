@@ -64,7 +64,7 @@ class CurrencyDisplayTest {
 
         composeTestRule.onNodeWithText("Número: P-0003").assertIsDisplayed()
         composeTestRule
-            .onNodeWithText("Monto final: S/6500.00")
+            .onNodeWithText("Total presupuesto: S/6500.00")
             .performScrollTo()
             .assertIsDisplayed()
     }
@@ -80,13 +80,21 @@ class CurrencyDisplayTest {
         }
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithText("S/6500.00").assertIsDisplayed()
+        composeTestRule.onNodeWithText("S/1500.00").assertIsDisplayed()
     }
 
     @Test
     fun formularioNuevoUsaConfiguracionYMoneda() {
         runBlocking { catalogRepository.save(gorra()) }
-        val settings = BusinessSettings(impuestoBps = 2100, vigenciaDias = 15)
+        val settings = BusinessSettings(
+            vigenciaDias = 15,
+            gananciaBps = 3_000,
+            descuentoBps = 1_000,
+            umbralDescuento = 10,
+            horasDefaultCents = 50L,
+            tarifaHoraDefaultCents = 1_800_000L,
+            insumoPapeleriaDefaultCents = 350_000L,
+        )
 
         composeTestRule.setContent {
             MaterialTheme {
@@ -95,19 +103,18 @@ class CurrencyDisplayTest {
         }
         composeTestRule.waitForIdle()
 
-        assertEquals("21", editableText("Impuesto"))
         assertEquals("15", editableText("Vigencia"))
 
         composeTestRule.onNodeWithContentDescription("Agregar línea: Gorra").performClick()
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithText("Costo: S/5000.00").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Costo base: S/1500.00").assertIsDisplayed()
         composeTestRule
-            .onNodeWithText("Impuesto: S/1365.00")
+            .onNodeWithText("Total línea: S/14450.00")
             .performScrollTo()
             .assertIsDisplayed()
         composeTestRule
-            .onNodeWithText("Monto final: S/7865.00")
+            .onNodeWithText("Total presupuesto: S/14450.00")
             .performScrollTo()
             .assertIsDisplayed()
     }
@@ -123,7 +130,7 @@ class CurrencyDisplayTest {
         }
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithText("\$6500.00").assertIsDisplayed()
+        composeTestRule.onNodeWithText("\$1500.00").assertIsDisplayed()
     }
 
     @Composable
@@ -150,13 +157,7 @@ class CurrencyDisplayTest {
     private fun gorra() = CatalogItem(
         id = "item-1",
         descripcion = "Gorra",
-        precioBaseCents = 650_000L,
-        costoMaterialCents = 220_000L,
-        costoInsumosCents = 130_000L,
-        horasCents = 50L,
-        tarifaHoraCents = 250_000L,
-        gastosFijosPorHoraCents = 50_000L,
-        margenGananciaBps = 3_000,
+        precioBaseCents = 150_000L,
     )
 
     private fun budget(id: String, numero: String) = Budget(
@@ -170,13 +171,7 @@ class CurrencyDisplayTest {
                 catalogItemId = "item-1",
                 descripcion = "Gorra",
                 cantidad = 1,
-                costoMaterialCents = 0L,
-                costoInsumosCents = 0L,
-                horasCents = 0L,
-                tarifaHoraCents = 0L,
-                gastosFijosPorHoraCents = 0L,
-                margenGananciaBps = 0,
-                precioUnitarioManualCents = 650_000L,
+                costoBaseCents = 650_000L,
             ),
         ),
     )

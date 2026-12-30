@@ -45,8 +45,11 @@ class BudgetEditFormTest {
         assertEquals("budget-1", state.uiState.editingBudgetId)
         composeTestRule.onNodeWithText("Cliente: Ana").assertIsDisplayed()
         assertEquals("1", editableText("Cantidad de Gorra"))
-        assertEquals("10", editableText("Descuento"))
-        assertEquals("18", editableText("Impuesto"))
+        assertEquals("30", editableText("Ganancia de Gorra"))
+        assertEquals("0", editableText("Descuento de Gorra"))
+        assertEquals("0.5", editableText("Horas de Gorra"))
+        assertEquals("2500.00", editableText("Tarifa por hora de Gorra"))
+        assertEquals("500.00", editableText("Insumo papelería de Gorra"))
         assertEquals("7", editableText("Vigencia"))
     }
 
@@ -80,13 +83,11 @@ class BudgetEditFormTest {
         assertTrue(runBlocking { budgetRepository.list() }.single().lines.first().cantidad == 1)
 
         changeQuantity("1")
-        composeTestRule
-            .onNodeWithContentDescription("Precio unitario de Gorra")
-            .performTextInput("abc")
+        setField("Ganancia de Gorra", "101")
         guardar()
 
         composeTestRule
-            .onNodeWithText("El precio unitario no es válido")
+            .onNodeWithText("El porcentaje debe estar entre 0 y 100")
             .performScrollTo()
             .assertIsDisplayed()
         assertTrue(runBlocking { budgetRepository.list() }.single().lines.first().cantidad == 1)
@@ -115,16 +116,13 @@ class BudgetEditFormTest {
             catalogRepository.save(
                 editCatalogItem(
                     descripcion = "Gorra nueva",
-                    tarifaHoraCents = 300_000L,
-                    horasCents = 75L,
+                    precioBaseCents = 700_000L,
                 ),
             )
         }
         setForm()
         changeQuantity("5")
-        composeTestRule
-            .onNodeWithContentDescription("Precio unitario de Gorra")
-            .performTextInput("7000.00")
+        setField("Ganancia de Gorra", "20")
         composeTestRule
             .onNodeWithContentDescription("Actualizar desde catálogo")
             .performScrollTo()
@@ -132,9 +130,10 @@ class BudgetEditFormTest {
         composeTestRule.waitForIdle()
 
         assertEquals("5", editableText("Cantidad de Gorra nueva"))
-        assertEquals("7000.00", editableText("Precio unitario de Gorra nueva"))
-        assertEquals("0.75", editableText("Horas de Gorra nueva"))
-        assertEquals("3000.00", editableText("Tarifa por hora de Gorra nueva"))
+        assertEquals("20", editableText("Ganancia de Gorra nueva"))
+        assertEquals("0.5", editableText("Horas de Gorra nueva"))
+        assertEquals("2500.00", editableText("Tarifa por hora de Gorra nueva"))
+        composeTestRule.onNodeWithText("Costo base: \$7000.00").assertIsDisplayed()
         composeTestRule.onNodeWithText("Gorra nueva").assertIsDisplayed()
 
         runBlocking { catalogRepository.setActive("item-1", false) }
@@ -152,7 +151,7 @@ class BudgetEditFormTest {
             .onNodeWithText("El producto no está disponible en el catálogo activo")
             .performScrollTo()
             .assertIsDisplayed()
-        assertEquals("0.75", editableText("Horas de Gorra nueva"))
+        assertEquals("20", editableText("Ganancia de Gorra nueva"))
     }
 
     private fun seed() = runBlocking {
@@ -179,10 +178,13 @@ class BudgetEditFormTest {
         composeTestRule.waitForIdle()
     }
 
-    private fun changeQuantity(value: String) {
-        val quantity = composeTestRule.onNodeWithContentDescription("Cantidad de Gorra")
-        quantity.performTextClearance()
-        quantity.performTextInput(value)
+    private fun changeQuantity(value: String) = setField("Cantidad de Gorra", value)
+
+    private fun setField(description: String, value: String) {
+        val field = composeTestRule.onNodeWithContentDescription(description)
+        field.performScrollTo()
+        field.performTextClearance()
+        field.performTextInput(value)
     }
 
     private fun guardar() {

@@ -25,7 +25,9 @@ import com.kallpa.base.data.RoomBudgetRepository
 import com.kallpa.base.data.RoomBusinessSettingsRepository
 import com.kallpa.base.data.RoomCatalogRepository
 import com.kallpa.base.data.RoomClientRepository
+import com.kallpa.base.data.local.JsonLegacyBudgetBackup
 import com.kallpa.base.data.local.KallpaDatabase
+import com.kallpa.base.data.local.Migration4To5
 import com.kallpa.base.domain.SystemBudgetClock
 import com.kallpa.base.share.AndroidBudgetSharer
 import com.kallpa.base.ui.MainScreen
@@ -44,6 +46,7 @@ class MainActivity : ComponentActivity() {
                 KallpaDatabase.MIGRATION_1_2,
                 KallpaDatabase.MIGRATION_2_3,
                 KallpaDatabase.MIGRATION_3_4,
+                Migration4To5(JsonLegacyBudgetBackup(applicationContext)),
             )
             .build()
         val repository = RoomClientRepository(database.clientDao())

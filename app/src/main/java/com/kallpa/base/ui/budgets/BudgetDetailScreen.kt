@@ -74,19 +74,19 @@ fun BudgetDetailScreen(
                     val lineTotals = BudgetCalculator.calculateLine(line)
                     Text(
                         "${line.descripcion} x ${line.cantidad}: " +
-                            moneyFormatter.format(lineTotals.precioLineaCents),
+                            moneyFormatter.format(lineTotals.totalLineaCents),
                     )
-                    Text(
-                        "Ganancia (${line.margenGananciaBps / 100} %): " +
-                            moneyFormatter.format(lineTotals.gananciaCents),
-                    )
+                    Text("Ganancia: ${moneyFormatter.format(lineTotals.gananciaCents)}")
+                    Text("Costo fijo: ${moneyFormatter.format(lineTotals.costoFijoCents)}")
+                    Text("Descuento: ${moneyFormatter.format(lineTotals.descuentoTotalCents)}")
                 }
             }
         }
-        Text("Subtotal: ${moneyFormatter.format(totals.subtotalCents)}")
-        Text("Descuento: ${moneyFormatter.format(totals.descuentoCents)}")
-        Text("Impuesto: ${moneyFormatter.format(totals.impuestoCents)}")
-        Text("Monto final: ${moneyFormatter.format(totals.montoFinalCents)}")
+        Text("Base: ${moneyFormatter.format(totals.baseTotalCents)}")
+        Text("Ganancia: ${moneyFormatter.format(totals.gananciaTotalCents)}")
+        Text("Costos fijos: ${moneyFormatter.format(totals.costoFijoTotalCents)}")
+        Text("Descuento: ${moneyFormatter.format(totals.descuentoTotalCents)}")
+        Text("Total presupuesto: ${moneyFormatter.format(totals.totalPresupuestoCents)}")
 
         EditDuplicateActions(budget, onEditClick, onDuplicateClick)
         BudgetActions(budget, state)

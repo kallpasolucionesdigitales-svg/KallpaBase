@@ -19,7 +19,7 @@ enum class CurrencyOption(val codigo: String, val simbolo: String) {
     }
 }
 
-/** Configuración única del negocio (spec 008). */
+/** Configuración única del negocio (specs 008 y 010). Sin impuesto. */
 data class BusinessSettings(
     val id: Int = SINGLE_ID,
     val nombre: String = "",
@@ -28,15 +28,23 @@ data class BusinessSettings(
     val telefono: String = "",
     val email: String = "",
     val moneda: CurrencyOption = CurrencyOption.USD,
-    val impuestoBps: Int = 0,
     val vigenciaDias: Int = DEFAULT_VIGENCIA_DIAS,
     val numeroPrefijo: String = DEFAULT_PREFIX,
     val siguienteNumero: Int = 1,
+    val gananciaBps: Int = DEFAULT_GANANCIA_BPS,
+    val descuentoBps: Int = DEFAULT_DESCUENTO_BPS,
+    val umbralDescuento: Int = DEFAULT_UMBRAL_DESCUENTO,
+    val horasDefaultCents: Long = 0L,
+    val tarifaHoraDefaultCents: Long = 0L,
+    val insumoPapeleriaDefaultCents: Long = 0L,
 ) {
     fun moneyFormatter(): MoneyFormatter = MoneyFormatter(moneda.simbolo)
 
-    /** Impuesto listo para precargar el formulario de presupuesto (21.5 % → "21.5"). */
-    fun impuestoPorcentajeText(): String = BigDecimal(impuestoBps.toLong())
+    fun gananciaPorcentajeText(): String = bpsToText(gananciaBps)
+
+    fun descuentoPorcentajeText(): String = bpsToText(descuentoBps)
+
+    private fun bpsToText(bps: Int): String = BigDecimal(bps.toLong())
         .divide(BigDecimal(100), 2, RoundingMode.HALF_UP)
         .stripTrailingZeros()
         .toPlainString()
@@ -45,6 +53,9 @@ data class BusinessSettings(
         const val SINGLE_ID = 1
         const val DEFAULT_VIGENCIA_DIAS = 7
         const val DEFAULT_PREFIX = "P"
+        const val DEFAULT_GANANCIA_BPS = 3000
+        const val DEFAULT_DESCUENTO_BPS = 1000
+        const val DEFAULT_UMBRAL_DESCUENTO = 10
         const val NOMBRE_MAX = 80
         const val IDENTIFICACION_MAX = 30
         const val DIRECCION_MAX = 120
