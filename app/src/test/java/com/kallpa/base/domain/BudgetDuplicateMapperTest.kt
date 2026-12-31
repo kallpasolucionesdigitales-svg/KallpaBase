@@ -18,8 +18,6 @@ class BudgetDuplicateMapperTest {
             fechaEnvioMillis = 2_000L,
             fechaVencimientoMillis = 3_000L,
             vigenciaDias = 7,
-            descuentoGlobalBps = 1_000,
-            impuestoGlobalBps = 1_800,
             lines = listOf(linea("linea-1"), linea("linea-2")),
         )
 
@@ -32,16 +30,18 @@ class BudgetDuplicateMapperTest {
         assertNull(copia.fechaEnvioMillis)
         assertNull(copia.fechaVencimientoMillis)
         assertEquals(7, copia.vigenciaDias)
-        assertEquals(1_000, copia.descuentoGlobalBps)
-        assertEquals(1_800, copia.impuestoGlobalBps)
         assertEquals(2, copia.lines.size)
         assertEquals(
             original.lines.map { it.descripcion }.toSet(),
             copia.lines.map { it.descripcion }.toSet(),
         )
         assertEquals(
-            original.lines.map { it.precioUnitarioManualCents }.toSet(),
-            copia.lines.map { it.precioUnitarioManualCents }.toSet(),
+            original.lines.map { it.gananciaBps }.toSet(),
+            copia.lines.map { it.gananciaBps }.toSet(),
+        )
+        assertEquals(
+            original.lines.map { it.costoBaseCents }.toSet(),
+            copia.lines.map { it.costoBaseCents }.toSet(),
         )
         assertNotEquals(
             original.lines.map { it.id }.toSet(),
@@ -54,12 +54,11 @@ class BudgetDuplicateMapperTest {
         catalogItemId = "item-$id",
         descripcion = "Línea $id",
         cantidad = 2,
-        costoMaterialCents = 220_000L,
-        costoInsumosCents = 130_000L,
+        costoBaseCents = 150_000L,
+        gananciaBps = 3_000,
+        descuentoBps = 1_000,
         horasCents = 50L,
-        tarifaHoraCents = 250_000L,
-        gastosFijosPorHoraCents = 50_000L,
-        margenGananciaBps = 3_000,
-        precioUnitarioManualCents = 300_000L,
+        tarifaHoraCents = 1_800_000L,
+        insumoPapeleriaCents = 350_000L,
     )
 }

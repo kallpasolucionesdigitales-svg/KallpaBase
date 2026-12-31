@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.room.Room
@@ -38,19 +39,19 @@ class BudgetFormRotationTest {
         composeTestRule.onNodeWithContentDescription("Seleccionar cliente").performClick()
         composeTestRule.onNodeWithContentDescription("Seleccionar cliente: Ana").performClick()
         composeTestRule.onNodeWithContentDescription("Agregar línea: Gorra").performClick()
-        val quantity = composeTestRule.onNodeWithContentDescription("Cantidad de Gorra")
-        quantity.performTextClearance()
-        quantity.performTextInput("3")
-        val hours = composeTestRule.onNodeWithContentDescription("Horas de Gorra")
-        hours.performTextClearance()
-        hours.performTextInput("0.75")
-        composeTestRule
-            .onNodeWithContentDescription("Precio unitario de Gorra")
-            .performTextInput("3000.00")
-        composeTestRule.onNodeWithContentDescription("Seleccionar cliente").performClick()
+        setField("Cantidad de Gorra", "3")
+        setField("Ganancia de Gorra", "25")
+        setField("Descuento de Gorra", "5")
+        setField("Horas de Gorra", "0.75")
+        setField("Tarifa por hora de Gorra", "3000.00")
+        setField("Insumo papelería de Gorra", "3500.00")
         composeTestRule.waitForIdle()
 
         composeTestRule.rotarALandscape()
+        composeTestRule
+            .onNodeWithContentDescription("Seleccionar cliente")
+            .performScrollTo()
+            .performClick()
         composeTestRule.waitUntil(timeoutMillis = 5_000) {
             composeTestRule.onAllNodesWithContentDescription("Seleccionar cliente: Ana")
                 .fetchSemanticsNodes()
@@ -60,9 +61,22 @@ class BudgetFormRotationTest {
         composeTestRule.onNodeWithContentDescription("Seleccionar cliente: Ana").assertIsDisplayed()
         composeTestRule.onNodeWithText("Cerrar").performClick()
         assertEquals("3", editableText("Cantidad de Gorra"))
+        assertEquals("25", editableText("Ganancia de Gorra"))
+        assertEquals("5", editableText("Descuento de Gorra"))
         assertEquals("0.75", editableText("Horas de Gorra"))
-        assertEquals("3000.00", editableText("Precio unitario de Gorra"))
+        assertEquals("3000.00", editableText("Tarifa por hora de Gorra"))
+        assertEquals("3500.00", editableText("Insumo papelería de Gorra"))
         composeTestRule.onNodeWithText("Cliente: Ana").assertIsDisplayed()
+
+        setField("Cantidad de Gorra", "10")
+        assertEquals("10", editableText("Descuento de Gorra"))
+    }
+
+    private fun setField(description: String, value: String) {
+        val field = composeTestRule.onNodeWithContentDescription(description)
+        field.performScrollTo()
+        field.performTextClearance()
+        field.performTextInput(value)
     }
 
     private fun editableText(contentDescription: String): String = composeTestRule
@@ -88,13 +102,7 @@ class BudgetFormRotationTest {
                 CatalogItem(
                     id = "item-1",
                     descripcion = "Gorra",
-                    precioBaseCents = 650_000L,
-                    costoMaterialCents = 220_000L,
-                    costoInsumosCents = 130_000L,
-                    horasCents = 50L,
-                    tarifaHoraCents = 250_000L,
-                    gastosFijosPorHoraCents = 50_000L,
-                    margenGananciaBps = 3_000,
+                    precioBaseCents = 150_000L,
                 ),
             )
             database.close()

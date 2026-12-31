@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kallpa.base.data.local.KallpaDatabase
+import com.kallpa.base.data.local.LegacyBudgetBackup
+import com.kallpa.base.data.local.Migration4To5
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -31,7 +33,13 @@ class BudgetMigrationTest {
     @Test
     fun migraV2AV3ConservandoDatos() = runBlocking {
         database = Room.databaseBuilder(context, KallpaDatabase::class.java, databaseName)
-            .addMigrations(KallpaDatabase.MIGRATION_2_3, KallpaDatabase.MIGRATION_3_4)
+            .addMigrations(
+                KallpaDatabase.MIGRATION_2_3,
+                KallpaDatabase.MIGRATION_3_4,
+                Migration4To5(object : LegacyBudgetBackup {
+                    override fun write(db: androidx.sqlite.db.SupportSQLiteDatabase) = Unit
+                }),
+            )
             .build()
 
         assertEquals("Ana Pérez", RoomClientRepository(database.clientDao()).list().single().nombre)

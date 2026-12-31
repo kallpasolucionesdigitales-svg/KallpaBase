@@ -30,13 +30,22 @@ class SettingsScreenTest {
         composeTestRule.onNodeWithText("Datos del negocio").assertIsDisplayed()
         composeTestRule.onNodeWithText("Moneda: USD (\$)").assertIsDisplayed()
         assertEquals("", editableText("Nombre o razón social"))
-        assertEquals("0", editableText("Impuesto"))
         assertEquals("7", editableText("Vigencia"))
         assertEquals("P", editableText("Prefijo"))
         assertEquals("1", editableText("Siguiente número"))
-        composeTestRule.onNodeWithText("Impuesto por defecto").performScrollTo().assertIsDisplayed()
+        assertEquals("30", editableText("Ganancia"))
+        assertEquals("10", editableText("Descuento"))
+        assertEquals("10", editableText("Umbral de descuento"))
+        assertEquals("0", editableText("Horas"))
+        assertEquals("0.00", editableText("Tarifa por hora"))
+        assertEquals("0.00", editableText("Insumo papelería"))
         composeTestRule.onNodeWithText("Vigencia por defecto").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("Numeración").performScrollTo().assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText("Valores por defecto de presupuesto")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("Impuesto por defecto").assertDoesNotExist()
     }
 
     @Test
@@ -49,10 +58,15 @@ class SettingsScreenTest {
             "Dirección",
             "Teléfono",
             "Email",
-            "Impuesto",
             "Vigencia",
             "Prefijo",
             "Siguiente número",
+            "Ganancia",
+            "Descuento",
+            "Umbral de descuento",
+            "Horas",
+            "Tarifa por hora",
+            "Insumo papelería",
         ).forEach { description ->
             composeTestRule.onNodeWithContentDescription(description).assertExists()
         }

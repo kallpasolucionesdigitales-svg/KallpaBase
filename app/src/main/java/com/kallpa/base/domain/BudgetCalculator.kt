@@ -3,51 +3,46 @@ package com.kallpa.base.domain
 import java.math.BigDecimal
 import java.math.RoundingMode
 
-/** Cálculo determinista de RF-4 a RF-6: importes en céntimos y porcentajes en puntos base. */
+/** Cálculo determinista de la spec 010: importes en céntimos y porcentajes en puntos base. */
 object BudgetCalculator {
     private const val BPS_DIVISOR = 10_000
     private const val HOURS_DIVISOR = 100
 
     fun calculate(budget: Budget): BudgetTotals {
         val lines = budget.lines.map(::calculateLine)
-        val subtotal = lines.fold(0L) { acc, line -> acc + line.precioLineaCents }
-        val descuento = percentage(subtotal, budget.descuentoGlobalBps)
-        val baseImponible = subtotal - descuento
-        val impuesto = percentage(baseImponible, budget.impuestoGlobalBps)
         return BudgetTotals(
             lines = lines,
-            subtotalCents = subtotal,
-            descuentoCents = descuento,
-            impuestoCents = impuesto,
-            montoFinalCents = baseImponible + impuesto,
+            baseTotalCents = lines.sumOf { it.baseLineaCents },
+            gananciaTotalCents = lines.sumOf { it.gananciaCents },
+            costoFijoTotalCents = lines.sumOf { it.costoFijoCents },
+            descuentoSobreProductoTotalCents = lines.sumOf { it.descuentoSobreProductoCents },
+            descuentoSobreCostoFijoTotalCents = lines.sumOf { it.descuentoSobreCostoFijoCents },
+            descuentoTotalCents = lines.sumOf { it.descuentoTotalCents },
+            totalPresupuestoCents = lines.sumOf { it.totalLineaCents },
         )
     }
 
     fun calculateLine(line: BudgetLine): BudgetLineTotals {
-        val materiales = multiply(
-            line.cantidad.toLong(),
-            line.costoMaterialCents + line.costoInsumosCents,
-        )
+        val base = multiply(line.cantidad.toLong(), line.costoBaseCents)
+        val ganancia = percentage(base, line.gananciaBps)
+        val conGanancia = base + ganancia
         val manoObra = scaledProduct(line.horasCents, line.tarifaHoraCents, HOURS_DIVISOR)
-        val gastos = scaledProduct(line.horasCents, line.gastosFijosPorHoraCents, HOURS_DIVISOR)
-        val costo = materiales + manoObra + gastos
-        val ganancia = percentage(costo, line.margenGananciaBps)
-        val precio = line.precioUnitarioManualCents
-            ?.let { multiply(line.cantidad.toLong(), it) }
-            ?: costo + ganancia
-        val cantidadSegura = line.cantidad.coerceAtLeast(1)
+        val insumo = line.insumoPapeleriaCents
+        val costoFijo = manoObra + insumo
+        val descuentoProducto = percentage(conGanancia, line.descuentoBps)
+        val descuentoCostoFijo = percentage(costoFijo, line.descuentoBps)
+        val descuentoTotal = descuentoProducto + descuentoCostoFijo
+        val total = conGanancia + costoFijo - descuentoTotal
         return BudgetLineTotals(
-            materialesCents = materiales,
-            manoObraCents = manoObra,
-            gastosFijosCents = gastos,
-            costoLineaCents = costo,
+            baseLineaCents = base,
             gananciaCents = ganancia,
-            precioLineaCents = precio,
-            precioUnitarioCents = divide(precio, cantidadSegura),
-            gananciaEsperadaCents = ganancia,
-            precioBajoCosto =
-            line.precioUnitarioManualCents?.let { it < divide(costo, cantidadSegura) }
-                ?: false,
+            manoObraCents = manoObra,
+            insumoCents = insumo,
+            costoFijoCents = costoFijo,
+            descuentoSobreProductoCents = descuentoProducto,
+            descuentoSobreCostoFijoCents = descuentoCostoFijo,
+            descuentoTotalCents = descuentoTotal,
+            totalLineaCents = total,
         )
     }
 

@@ -46,7 +46,11 @@ class BudgetPersistenceTest {
         val restored = RoomBudgetRepository(reopened.budgetDao(), clock).get("budget-1")
         assertEquals("cliente-1", restored?.clienteId)
         assertEquals(1, restored?.lines?.size)
-        assertEquals(650_000L, restored?.lines?.first()?.precioUnitarioManualCents)
+        assertEquals(650_000L, restored?.lines?.first()?.costoBaseCents)
+        assertEquals(3_000, restored?.lines?.first()?.gananciaBps)
+        assertEquals(50L, restored?.lines?.first()?.horasCents)
+        assertEquals(250_000L, restored?.lines?.first()?.tarifaHoraCents)
+        assertEquals(50_000L, restored?.lines?.first()?.insumoPapeleriaCents)
         reopened.close()
     }
 
@@ -60,13 +64,11 @@ class BudgetPersistenceTest {
                 catalogItemId = "item-1",
                 descripcion = "Gorra",
                 cantidad = 1,
-                costoMaterialCents = 220_000L,
-                costoInsumosCents = 130_000L,
+                costoBaseCents = 650_000L,
+                gananciaBps = 3_000,
                 horasCents = 50L,
                 tarifaHoraCents = 250_000L,
-                gastosFijosPorHoraCents = 50_000L,
-                margenGananciaBps = 3_000,
-                precioUnitarioManualCents = 650_000L,
+                insumoPapeleriaCents = 50_000L,
             ),
         ),
     )

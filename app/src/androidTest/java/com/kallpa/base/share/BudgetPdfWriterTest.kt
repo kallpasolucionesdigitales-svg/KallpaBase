@@ -48,13 +48,14 @@ class BudgetPdfWriterTest {
 
         assertEquals("Ana", datos.cliente)
         assertEquals(
-            "Gorra x 2: ${CatalogPriceFormatter.format(totales.lines.first().precioLineaCents)}",
+            "Gorra x 2: ${CatalogPriceFormatter.format(totales.lines.first().totalLineaCents)}",
             datos.lineas.single(),
         )
-        assertEquals(CatalogPriceFormatter.format(totales.subtotalCents), datos.subtotal)
-        assertEquals(CatalogPriceFormatter.format(totales.descuentoCents), datos.descuento)
-        assertEquals(CatalogPriceFormatter.format(totales.impuestoCents), datos.impuesto)
-        assertEquals(CatalogPriceFormatter.format(totales.montoFinalCents), datos.montoFinal)
+        assertEquals(CatalogPriceFormatter.format(totales.baseTotalCents), datos.base)
+        assertEquals(CatalogPriceFormatter.format(totales.gananciaTotalCents), datos.ganancia)
+        assertEquals(CatalogPriceFormatter.format(totales.costoFijoTotalCents), datos.costosFijos)
+        assertEquals(CatalogPriceFormatter.format(totales.descuentoTotalCents), datos.descuento)
+        assertEquals(CatalogPriceFormatter.format(totales.totalPresupuestoCents), datos.total)
 
         val file = BudgetDocumentRenderer(context).renderPdf(datos)
         assertTrue(file.exists())
@@ -65,10 +66,11 @@ class BudgetPdfWriterTest {
     private fun documentData() = BudgetDocumentData(
         cliente = "Ana",
         lineas = listOf("Gorra x 1: $6500.00"),
-        subtotal = "$6500.00",
+        base = "$6500.00",
+        ganancia = "$0.00",
+        costosFijos = "$0.00",
         descuento = "$0.00",
-        impuesto = "$0.00",
-        montoFinal = "$6500.00",
+        total = "$6500.00",
         estado = "Borrador",
         vigencia = "7 días",
     )

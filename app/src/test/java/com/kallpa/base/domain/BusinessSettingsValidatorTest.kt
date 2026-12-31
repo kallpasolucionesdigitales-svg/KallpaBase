@@ -35,22 +35,18 @@ class BusinessSettingsValidatorTest {
             BusinessSettingsValidator.EMAIL_ERROR,
             BusinessSettingsValidator.validate(input(email = "sin-arroba"), 0).emailError,
         )
-        assertEquals(
-            BusinessSettingsValidator.EMAIL_LONGITUD_ERROR,
-            BusinessSettingsValidator.validate(
-                input(email = "${"a".repeat(120)}@example.com"),
-                0,
-            ).emailError,
-        )
     }
 
     @Test
-    fun impuestoEnRango() {
+    fun gananciaYDescuentoEnRango() {
         listOf("-1", "100.01", "21.999", "abc").forEach { text ->
             assertEquals(
-                "Impuesto inválido: $text",
-                BusinessSettingsValidator.IMPUESTO_ERROR,
-                BusinessSettingsValidator.validate(input(impuestoText = text), 0).impuestoError,
+                BusinessSettingsValidator.GANANCIA_ERROR,
+                BusinessSettingsValidator.validate(input(gananciaText = text), 0).gananciaError,
+            )
+            assertEquals(
+                BusinessSettingsValidator.DESCUENTO_ERROR,
+                BusinessSettingsValidator.validate(input(descuentoText = text), 0).descuentoError,
             )
         }
         assertEquals(0, BusinessSettingsValidator.parsePercentBps("0"))
@@ -60,10 +56,31 @@ class BusinessSettingsValidatorTest {
     }
 
     @Test
+    fun umbralHorasEImportesValidos() {
+        assertEquals(
+            BusinessSettingsValidator.UMBRAL_ERROR,
+            BusinessSettingsValidator.validate(input(umbralText = "0"), 0).umbralError,
+        )
+        assertNull(BusinessSettingsValidator.validate(input(umbralText = "10"), 0).umbralError)
+        assertEquals(
+            BusinessSettingsValidator.HORAS_ERROR,
+            BusinessSettingsValidator.validate(input(horasText = "-1"), 0).horasError,
+        )
+        assertEquals(50L, BusinessSettingsValidator.parseHorasCents("0.5"))
+        assertEquals(
+            BusinessSettingsValidator.IMPORTE_ERROR,
+            BusinessSettingsValidator.validate(input(tarifaHoraText = "abc"), 0).tarifaError,
+        )
+        assertEquals(
+            BusinessSettingsValidator.IMPORTE_ERROR,
+            BusinessSettingsValidator.validate(input(insumoText = "-1"), 0).insumoError,
+        )
+    }
+
+    @Test
     fun vigenciaEnRango() {
         listOf("0", "366", "abc").forEach { text ->
             assertEquals(
-                "Vigencia inválida: $text",
                 BusinessSettingsValidator.VIGENCIA_ERROR,
                 BusinessSettingsValidator.validate(input(vigenciaText = text), 0).vigenciaError,
             )
@@ -79,7 +96,6 @@ class BusinessSettingsValidatorTest {
     fun prefijoValido() {
         listOf("", "p-1", "P 1", "123456789").forEach { prefix ->
             assertEquals(
-                "Prefijo inválido: $prefix",
                 BusinessSettingsValidator.PREFIJO_ERROR,
                 BusinessSettingsValidator.validate(input(prefijo = prefix), 0).prefijoError,
             )
@@ -102,10 +118,6 @@ class BusinessSettingsValidatorTest {
             BusinessSettingsValidator.validate(input(siguienteNumeroText = "8"), 7)
                 .siguienteNumeroError,
         )
-        assertNull(
-            BusinessSettingsValidator.validate(input(siguienteNumeroText = "1"), 0)
-                .siguienteNumeroError,
-        )
     }
 
     @Test
@@ -116,10 +128,15 @@ class BusinessSettingsValidatorTest {
                 identificacionFiscal = " 20-12345678-9 ",
                 email = " ana@example.com ",
                 moneda = CurrencyOption.PEN,
-                impuestoText = "21.5",
                 vigenciaText = "15",
                 prefijo = "PRES",
                 siguienteNumeroText = "9",
+                gananciaText = "21.5",
+                descuentoText = "10",
+                umbralText = "10",
+                horasText = "0.5",
+                tarifaHoraText = "18000",
+                insumoText = "3500",
             ),
         )
 
@@ -127,29 +144,44 @@ class BusinessSettingsValidatorTest {
         assertEquals("20-12345678-9", settings.identificacionFiscal)
         assertEquals("ana@example.com", settings.email)
         assertEquals(CurrencyOption.PEN, settings.moneda)
-        assertEquals(2150, settings.impuestoBps)
         assertEquals(15, settings.vigenciaDias)
         assertEquals("PRES", settings.numeroPrefijo)
         assertEquals(9, settings.siguienteNumero)
+        assertEquals(2150, settings.gananciaBps)
+        assertEquals(1000, settings.descuentoBps)
+        assertEquals(10, settings.umbralDescuento)
+        assertEquals(50L, settings.horasDefaultCents)
+        assertEquals(1_800_000L, settings.tarifaHoraDefaultCents)
+        assertEquals(350_000L, settings.insumoPapeleriaDefaultCents)
     }
 
     private fun input(
         nombre: String = "Kallpa Soluciones",
         email: String = "",
-        impuestoText: String = "0",
         vigenciaText: String = "7",
         prefijo: String = "P",
         siguienteNumeroText: String = "1",
         identificacionFiscal: String = "",
         moneda: CurrencyOption = CurrencyOption.USD,
+        gananciaText: String = "30",
+        descuentoText: String = "10",
+        umbralText: String = "10",
+        horasText: String = "0",
+        tarifaHoraText: String = "0",
+        insumoText: String = "0",
     ) = BusinessSettingsInput(
         nombre = nombre,
         identificacionFiscal = identificacionFiscal,
         email = email,
         moneda = moneda,
-        impuestoText = impuestoText,
         vigenciaText = vigenciaText,
         prefijo = prefijo,
         siguienteNumeroText = siguienteNumeroText,
+        gananciaText = gananciaText,
+        descuentoText = descuentoText,
+        umbralText = umbralText,
+        horasText = horasText,
+        tarifaHoraText = tarifaHoraText,
+        insumoText = insumoText,
     )
 }

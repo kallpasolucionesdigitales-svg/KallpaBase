@@ -11,13 +11,9 @@ class BudgetEditValidatorTest {
         val cantidadCero = presupuesto().copy(lines = listOf(linea(cantidad = 0)))
         constanciaInvalida(BudgetValidator.validate(cantidadCero), BudgetValidator.CANTIDAD_ERROR)
 
-        val precioNegativo = presupuesto().copy(
-            lines = listOf(linea(precioUnitarioManualCents = -1L)),
-        )
-        constanciaInvalida(BudgetValidator.validate(precioNegativo), BudgetValidator.PRECIO_ERROR)
+        val importeNegativo = presupuesto().copy(lines = listOf(linea(tarifaHoraCents = -1L)))
+        constanciaInvalida(BudgetValidator.validate(importeNegativo), BudgetValidator.IMPORTE_ERROR)
 
-        assertEquals(BudgetValidator.PRECIO_ERROR, BudgetValidator.validateManualPrice("abc"))
-        assertNull(BudgetValidator.validateManualPrice("3000.00"))
         assertEquals(BudgetValidator.VIGENCIA_ERROR, BudgetValidator.validateVigencia(0))
         assertNull(BudgetValidator.validateVigencia(7))
 
@@ -39,17 +35,15 @@ class BudgetEditValidatorTest {
         lines = listOf(linea()),
     )
 
-    private fun linea(cantidad: Int = 1, precioUnitarioManualCents: Long? = null) = BudgetLine(
+    private fun linea(cantidad: Int = 1, tarifaHoraCents: Long = 1_800_000L) = BudgetLine(
         id = "linea-1",
         catalogItemId = "item-1",
         descripcion = "Gorra",
         cantidad = cantidad,
-        costoMaterialCents = 220_000L,
-        costoInsumosCents = 130_000L,
+        costoBaseCents = 150_000L,
+        gananciaBps = 3_000,
         horasCents = 50L,
-        tarifaHoraCents = 250_000L,
-        gastosFijosPorHoraCents = 50_000L,
-        margenGananciaBps = 3_000,
-        precioUnitarioManualCents = precioUnitarioManualCents,
+        tarifaHoraCents = tarifaHoraCents,
+        insumoPapeleriaCents = 350_000L,
     )
 }

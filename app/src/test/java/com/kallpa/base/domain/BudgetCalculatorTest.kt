@@ -5,102 +5,103 @@ import org.junit.Test
 
 class BudgetCalculatorTest {
     @Test
-    fun calculaFilaGorraConTarifaCanonica() {
-        val totals = BudgetCalculator.calculateLine(gorraLine())
-
-        assertEquals(350_000L, totals.materialesCents)
-        assertEquals(125_000L, totals.manoObraCents)
-        assertEquals(25_000L, totals.gastosFijosCents)
-        assertEquals(500_000L, totals.costoLineaCents)
-        assertEquals(150_000L, totals.gananciaCents)
-        assertEquals(650_000L, totals.precioLineaCents)
-        assertEquals(650_000L, totals.precioUnitarioCents)
+    fun item1Gorra() {
+        val totals = BudgetCalculator.calculateLine(
+            linea(costoBase = 150_000L, cantidad = 5, gananciaBps = 3_000, descuentoBps = 0),
+        )
+        assertEquals(750_000L, totals.baseLineaCents)
+        assertEquals(225_000L, totals.gananciaCents)
+        assertEquals(900_000L, totals.manoObraCents)
+        assertEquals(350_000L, totals.insumoCents)
+        assertEquals(1_250_000L, totals.costoFijoCents)
+        assertEquals(0L, totals.descuentoTotalCents)
+        assertEquals(2_225_000L, totals.totalLineaCents)
     }
 
     @Test
-    fun calculaFilaAnotadorConCantidad() {
+    fun item2Remera() {
         val totals = BudgetCalculator.calculateLine(
-            BudgetLine(
-                id = "anotador",
-                catalogItemId = "anotador",
-                descripcion = "Anotador",
-                cantidad = 10,
-                costoMaterialCents = 220_000L,
-                costoInsumosCents = 110_000L,
-                horasCents = 50L,
-                tarifaHoraCents = 250_000L,
-                gastosFijosPorHoraCents = 50_000L,
-                margenGananciaBps = 1_000,
+            linea(costoBase = 850_000L, cantidad = 10, gananciaBps = 2_000, descuentoBps = 1_000),
+        )
+        assertEquals(8_500_000L, totals.baseLineaCents)
+        assertEquals(1_700_000L, totals.gananciaCents)
+        assertEquals(1_250_000L, totals.costoFijoCents)
+        assertEquals(1_145_000L, totals.descuentoTotalCents)
+        assertEquals(10_305_000L, totals.totalLineaCents)
+    }
+
+    @Test
+    fun splitDescuento() {
+        val totals = BudgetCalculator.calculateLine(
+            linea(costoBase = 850_000L, cantidad = 10, gananciaBps = 2_000, descuentoBps = 1_000),
+        )
+        assertEquals(1_020_000L, totals.descuentoSobreProductoCents)
+        assertEquals(125_000L, totals.descuentoSobreCostoFijoCents)
+        assertEquals(
+            totals.descuentoTotalCents,
+            totals.descuentoSobreProductoCents + totals.descuentoSobreCostoFijoCents,
+        )
+    }
+
+    @Test
+    fun totalPresupuestoDosLineas() {
+        val budget = Budget(
+            id = "b1",
+            clienteId = "c1",
+            fechaEmisionMillis = 0L,
+            lines = listOf(
+                linea(costoBase = 150_000L, cantidad = 5, gananciaBps = 3_000, descuentoBps = 0),
+                linea(
+                    id = "l2",
+                    costoBase = 850_000L,
+                    cantidad = 10,
+                    gananciaBps = 2_000,
+                    descuentoBps = 1_000,
+                ),
             ),
         )
-
-        assertEquals(3_300_000L, totals.materialesCents)
-        assertEquals(3_450_000L, totals.costoLineaCents)
-        assertEquals(345_000L, totals.gananciaCents)
-        assertEquals(3_795_000L, totals.precioLineaCents)
-        assertEquals(379_500L, totals.precioUnitarioCents)
+        val totals = BudgetCalculator.calculate(budget)
+        assertEquals(12_530_000L, totals.totalPresupuestoCents)
+        assertEquals(1_145_000L, totals.descuentoTotalCents)
+        assertEquals(2_500_000L, totals.costoFijoTotalCents)
     }
 
     @Test
-    fun montoFinalConDescuentoEImpuesto() {
-        val budget = Budget(
-            id = "budget-1",
-            clienteId = "client-1",
-            fechaEmisionMillis = 1_000L,
-            descuentoGlobalBps = 1_000,
-            impuestoGlobalBps = 1_800,
-            lines = listOf(gorraLine(), anotadorLine()),
+    fun componentesEnCero() {
+        val totals = BudgetCalculator.calculateLine(
+            linea(
+                costoBase = 150_000L,
+                cantidad = 5,
+                gananciaBps = 3_000,
+                descuentoBps = 0,
+                horasCents = 0L,
+                tarifaHoraCents = 0L,
+                insumoPapeleriaCents = 0L,
+            ),
         )
-
-        val totals = BudgetCalculator.calculate(budget)
-
-        assertEquals(4_445_000L, totals.subtotalCents)
-        assertEquals(444_500L, totals.descuentoCents)
-        assertEquals(720_090L, totals.impuestoCents)
-        assertEquals(4_720_590L, totals.montoFinalCents)
+        assertEquals(0L, totals.costoFijoCents)
+        assertEquals(975_000L, totals.totalLineaCents)
     }
 
-    @Test
-    fun redondeoHalfUp_enCadaPaso() {
-        val budget = Budget(
-            id = "budget-redondeo",
-            clienteId = "client-1",
-            fechaEmisionMillis = 1_000L,
-            descuentoGlobalBps = 1_000,
-            impuestoGlobalBps = 1_800,
-            lines = listOf(gorraLine()),
-        )
-
-        val totals = BudgetCalculator.calculate(budget)
-
-        assertEquals(65_000L, totals.descuentoCents)
-        assertEquals(105_300L, totals.impuestoCents)
-        assertEquals(690_300L, totals.montoFinalCents)
-    }
-
-    private fun gorraLine() = BudgetLine(
-        id = "gorra",
-        catalogItemId = "gorra",
-        descripcion = "Gorra",
-        cantidad = 1,
-        costoMaterialCents = 220_000L,
-        costoInsumosCents = 130_000L,
-        horasCents = 50L,
-        tarifaHoraCents = 250_000L,
-        gastosFijosPorHoraCents = 50_000L,
-        margenGananciaBps = 3_000,
-    )
-
-    private fun anotadorLine() = BudgetLine(
-        id = "anotador",
-        catalogItemId = "anotador",
-        descripcion = "Anotador",
-        cantidad = 10,
-        costoMaterialCents = 220_000L,
-        costoInsumosCents = 110_000L,
-        horasCents = 50L,
-        tarifaHoraCents = 250_000L,
-        gastosFijosPorHoraCents = 50_000L,
-        margenGananciaBps = 1_000,
+    private fun linea(
+        id: String = "l1",
+        costoBase: Long,
+        cantidad: Int,
+        gananciaBps: Int,
+        descuentoBps: Int,
+        horasCents: Long = 50L,
+        tarifaHoraCents: Long = 1_800_000L,
+        insumoPapeleriaCents: Long = 350_000L,
+    ) = BudgetLine(
+        id = id,
+        catalogItemId = "item-$id",
+        descripcion = "Ítem $id",
+        cantidad = cantidad,
+        costoBaseCents = costoBase,
+        gananciaBps = gananciaBps,
+        descuentoBps = descuentoBps,
+        horasCents = horasCents,
+        tarifaHoraCents = tarifaHoraCents,
+        insumoPapeleriaCents = insumoPapeleriaCents,
     )
 }

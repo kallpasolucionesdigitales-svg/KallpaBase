@@ -2,8 +2,11 @@ package com.kallpa.base.data
 
 import android.content.Context
 import androidx.room.Room
+import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kallpa.base.data.local.KallpaDatabase
+import com.kallpa.base.data.local.LegacyBudgetBackup
+import com.kallpa.base.data.local.Migration4To5
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -60,6 +63,9 @@ class CatalogMigrationTest {
                 KallpaDatabase.MIGRATION_1_2,
                 KallpaDatabase.MIGRATION_2_3,
                 KallpaDatabase.MIGRATION_3_4,
+                Migration4To5(object : LegacyBudgetBackup {
+                    override fun write(db: SupportSQLiteDatabase) = Unit
+                }),
             )
             .build()
 

@@ -5,7 +5,7 @@ import com.kallpa.base.domain.BudgetCalculator
 import com.kallpa.base.domain.BusinessSettings
 import com.kallpa.base.domain.MoneyFormatter
 
-/** Construye los datos del documento con el mismo cálculo que el detalle (CA-11). */
+/** Construye los datos del documento con el mismo cálculo que el detalle (spec 010). */
 fun budgetDocumentData(
     budget: Budget,
     clienteNombre: String,
@@ -22,15 +22,16 @@ fun budgetDocumentData(
         cliente = clienteNombre,
         lineas = budget.lines.mapIndexed { index, line ->
             val lineTotals = totals.lines.getOrNull(index)
-            val price = lineTotals?.precioLineaCents
+            val price = lineTotals?.totalLineaCents
                 ?.let(moneyFormatter::format)
                 .orEmpty()
             "${line.descripcion} x ${line.cantidad}: $price"
         },
-        subtotal = moneyFormatter.format(totals.subtotalCents),
-        descuento = moneyFormatter.format(totals.descuentoCents),
-        impuesto = moneyFormatter.format(totals.impuestoCents),
-        montoFinal = moneyFormatter.format(totals.montoFinalCents),
+        base = moneyFormatter.format(totals.baseTotalCents),
+        ganancia = moneyFormatter.format(totals.gananciaTotalCents),
+        costosFijos = moneyFormatter.format(totals.costoFijoTotalCents),
+        descuento = moneyFormatter.format(totals.descuentoTotalCents),
+        total = moneyFormatter.format(totals.totalPresupuestoCents),
         estado = budget.estado.label,
         vigencia = "${budget.vigenciaDias} días",
     )

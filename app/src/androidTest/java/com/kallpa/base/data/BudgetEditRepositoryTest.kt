@@ -50,8 +50,8 @@ class BudgetEditRepositoryTest {
         assertEquals(original.id, guardado.id)
         assertEquals(2, guardado.lines.first().cantidad)
         assertEquals(
-            BudgetCalculator.calculate(draft.applyTo(original)).montoFinalCents,
-            BudgetCalculator.calculate(guardado).montoFinalCents,
+            BudgetCalculator.calculate(draft.applyTo(original)).totalPresupuestoCents,
+            BudgetCalculator.calculate(guardado).totalPresupuestoCents,
         )
     }
 

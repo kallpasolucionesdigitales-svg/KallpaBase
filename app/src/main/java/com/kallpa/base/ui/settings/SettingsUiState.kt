@@ -9,10 +9,15 @@ enum class SettingsField {
     DIRECCION,
     TELEFONO,
     EMAIL,
-    IMPUESTO,
     VIGENCIA,
     PREFIJO,
     SIGUIENTE,
+    GANANCIA,
+    DESCUENTO,
+    UMBRAL,
+    HORAS,
+    TARIFA,
+    INSUMO,
 }
 
 data class SettingsUiState(

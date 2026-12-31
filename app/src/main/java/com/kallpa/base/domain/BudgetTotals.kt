@@ -1,23 +1,26 @@
 package com.kallpa.base.domain
 
-/** Desglose de una línea: G, H, I, J, ganancia, K y L de RF-4/RF-5. */
+/** Desglose de una línea según RF-4/RF-7 de la spec 010. */
 data class BudgetLineTotals(
-    val materialesCents: Long,
-    val manoObraCents: Long,
-    val gastosFijosCents: Long,
-    val costoLineaCents: Long,
+    val baseLineaCents: Long,
     val gananciaCents: Long,
-    val precioLineaCents: Long,
-    val precioUnitarioCents: Long,
-    val gananciaEsperadaCents: Long,
-    val precioBajoCosto: Boolean,
+    val manoObraCents: Long,
+    val insumoCents: Long,
+    val costoFijoCents: Long,
+    val descuentoSobreProductoCents: Long,
+    val descuentoSobreCostoFijoCents: Long,
+    val descuentoTotalCents: Long,
+    val totalLineaCents: Long,
 )
 
-/** Totales globales de RF-6: descuento antes de impuesto. */
+/** Totales globales de la spec 010: sin impuesto; el descuento es por línea. */
 data class BudgetTotals(
     val lines: List<BudgetLineTotals>,
-    val subtotalCents: Long,
-    val descuentoCents: Long,
-    val impuestoCents: Long,
-    val montoFinalCents: Long,
+    val baseTotalCents: Long,
+    val gananciaTotalCents: Long,
+    val costoFijoTotalCents: Long,
+    val descuentoSobreProductoTotalCents: Long,
+    val descuentoSobreCostoFijoTotalCents: Long,
+    val descuentoTotalCents: Long,
+    val totalPresupuestoCents: Long,
 )
